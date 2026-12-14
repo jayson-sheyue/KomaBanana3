@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>週刊少年バナナ | KomaBanana 3 - JUMP 漫画工作室</title>
+  <script>
+    if (location.protocol === 'file:') document.documentElement.classList.add('file-entry');
+  </script>
+  <style>
+    #fileEntryNotice { display:none; }
+    html.file-entry body { margin:0;background:#f5f2e9;color:#171717;font:17px/1.7 system-ui,sans-serif; }
+    html.file-entry body > :not(#fileEntryNotice) { display:none !important; }
+    html.file-entry #fileEntryNotice { display:block;max-width:640px;margin:10vh auto;padding:32px;background:white;border:2px solid #171717; }
+    #fileEntryNotice h1 { margin-top:0;font-size:26px; }
+    #fileEntryNotice a { display:inline-block;padding:10px 20px;background:#ffed52;border:2px solid #171717;color:#171717;font-weight:bold;text-decoration:none; }
+    #fileEntryNotice code { overflow-wrap:anywhere; }
+  </style>
+  <link rel="stylesheet" href="/static/styles.css?v=20261213-safe-reload">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+  <section id="fileEntryNotice" aria-labelledby="fileEntryHeading">
+    <h1 id="fileEntryHeading">请通过本机服务打开漫画工作台</h1>
+    <p>这里是程序的页面文件。直接双击它无法加载样式和作品；你的作品仍保存在本机。</p>
+    <a href="http://127.0.0.1:8000/">打开漫画工作台</a>
+    <p>若打不开，请在项目文件夹双击「启动漫画工作台.command」，保持启动窗口运行。</p>
+    <p lang="en">Open the studio through its local server. If it is offline, double-click <code>启动漫画工作台.command</code> in the project folder. Your saved projects remain on this computer.</p>
+  </section>
+
+  <!-- Top Spine Ticker (JUMP Spine / 雑誌背表紙) -->
+  <div class="mag-ticker-bar">
+    <div class="ticker-left">
+      <span class="ticker-pill">新連載・特報</span>
+      <span>WEEKLY SHONEN BANANA · 2026 ISSUE #03</span>
+      <span style="color:var(--jump-red); font-weight:900;">★ 巻頭カラー超特大号 ★</span>
+    </div>
+    <div class="ticker-right">
+      <span>NANO BANANA 3 ENGINE</span>
+      <span style="letter-spacing:1px; font-size:11px;">BARCODE // 4910299380126</span>
+    </div>
+  </div>
+
+  <!-- App Header: Jump Magazine Cover Hero -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-wrapper">
+        <!-- Jump Emblem Badge -->
+        <div class="jump-logo-box">
+          <div class="jump-logo-icon">🍌</div>
+          <div class="jump-logo-sub">JUMP</div>
+        </div>
+
+        <div class="brand-titles">
+          <div class="brand-main-row">
+            <h1 class="brand-title">週刊少年バナナ</h1>
+            <span class="badge-jump-vol">VOL. 03</span>
+            <span class="badge-color-spread">巻頭カラー</span>
+          </div>
+          <div class="brand-subtext">
+            <span>KOMA-BANANA STUDIO</span>
+            <span>//</span>
+            <span>SHONEN MANGA & STREETWEAR EDITORIAL</span>
+            <span>//</span>
+            <span style="color:var(--jump-red); font-weight:900;">NANO BANANA 3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-sm" id="langToggleBtn">English</button>
+        <button class="btn btn-sm btn-dark" id="settingsBtn">
+          ⚙️ <span data-i18n="settings_btn">API 密钥设置</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="series-bar">
+    <div class="series-picker"><label for="seriesSelect" data-i18n="works">我的作品</label><select id="seriesSelect" aria-label="作品 / Project"></select><button class="btn btn-sm" id="newSeriesBtn" data-i18n="new_work">＋ 新作品</button><button class="btn btn-sm episode-delete" id="deleteSeriesBtn" type="button" data-i18n="delete_work">删除作品</button></div>
+    <div class="series-actions"><button id="productionBtn" class="btn btn-sm" data-i18n="production">章节与出版</button><span id="saveState" role="status"></span><button class="btn btn-sm" id="retrySaveBtn" data-i18n="save_now">保存</button><button class="btn btn-sm" id="saveCopyBtn" data-i18n="save_copy">另存副本</button><button class="btn btn-sm" id="pruneProjectBtn" type="button" data-i18n="prune_project">🗜️ 清理旧版</button><button class="btn btn-sm" id="exportSeriesBtn" data-i18n="export_work">导出备份</button><button class="btn btn-sm" id="importSeriesBtn" data-i18n="import_work">导入</button><input type="file" id="importSeriesInput" accept=".json,application/json" hidden></div>
+  </div>
+  <!-- Studio Main Editorial Grid -->
+  <div id="backendUpdateStatus" class="backend-update-status" role="status" aria-live="polite" hidden></div>
+  <div id="backgroundWorkNotice" class="background-work-notice" role="status" hidden><span id="backgroundWorkText"></span><button class="btn btn-sm btn-cancel-gen" id="cancelTaskBtn" type="button" data-i18n="cancel_gen_btn">⏹ 中断生成</button></div>
+  <main class="studio-main series-studio">
+    <aside class="episode-rail">
+      <div class="rail-heading"><strong data-i18n="episodes">剧集目录</strong><span id="episodeCount"></span></div>
+      <button class="btn btn-jump-primary" id="newEpisodeBtn" data-i18n="next_episode">＋ 新增一集</button>
+      <div class="episode-order-controls">
+        <button class="btn btn-sm" id="moveEpisodeUpBtn" type="button" data-i18n="move_episode_up" disabled>↑ 上移本集</button>
+        <button class="btn btn-sm" id="moveEpisodeDownBtn" type="button" data-i18n="move_episode_down" disabled>↓ 下移本集</button>
+      </div>
+      <button class="btn btn-sm" id="batchDeleteEpisodesBtn" type="button" data-i18n="batch_delete_episodes">批量删除草稿</button>
+      <div id="episodeList" class="episode-list"></div>
+      <p class="rail-note" data-i18n="local_note">作品自动保存在本机。导出备份包含角色照片、剧本与全部成稿版本，不含 API 密钥。</p>
+    </aside>
+
+    <!-- Left Controls (Manga Production Pipeline) -->
+    <div class="studio-left">
+      <div class="editor-tabs" role="tablist" aria-label="编辑内容"><button class="active" role="tab" aria-selected="true" data-editor-tab="episode" data-i18n="episode_tab">本集创作</button><button role="tab" aria-selected="false" data-editor-tab="storyboard" data-i18n="storyboard_tab">分镜编辑</button><button role="tab" aria-selected="false" data-editor-tab="bible" data-i18n="bible_tab">角色与世界</button></div>
+      <div class="episode-management"><button class="btn btn-sm episode-delete" id="deleteEpisodeBtn" type="button" data-i18n="delete_episode">删除本集</button></div>
+      <p id="textModelStatus" class="page-options-hint" role="status"></p>
+      <section class="episode-meta" data-editor-pane="episode">
+        <div class="episode-heading"><span id="episodeNumber"></span><button class="btn btn-sm" id="duplicateEpisodeBtn" data-i18n="duplicate_episode">复制本集</button></div>
+        <label for="episodeChapter" data-i18n="chapter">所属章节</label><select id="episodeChapter" class="form-select"></select><label for="episodeTitle" data-i18n="episode_title">本集标题</label><input id="episodeTitle" class="form-input" maxlength="200">
+        <fieldset class="page-cast"><legend data-i18n="page_cast">本集出场角色与参考照</legend><div id="pageCastChoices" class="cast-choices"></div><p id="pageCastSummary" class="page-options-hint" role="status"></p><p data-i18n="page_cast_hint">每集默认不选，请仅勾选本集出场且需要人脸参考的少数角色，或单独上传本集专用参考照。</p></fieldset>
+        <div class="page-options">
+          <div><label for="panelCountSelect" data-i18n="panel_count_label">本页格数</label><select id="panelCountSelect" class="form-select"><option value="4">4</option><option value="6">6</option><option value="8" selected>8</option><option value="12">12</option></select></div>
+          <div><label for="soundEffectMode" data-i18n="sound_mode_label">场景音效</label><select id="soundEffectMode" class="form-select"><option value="auto" data-i18n="sound_auto">按场景自动生成</option><option value="none" data-i18n="sound_none">不画拟声词</option></select></div>
+        </div>
+        <p class="page-options-hint" data-i18n="panel_count_hint">6 格以上推荐网格排版；12 格的单格和文字会更小，也可以拆成多页。</p>
+        <p id="panelCountInfo" role="status" class="page-options-hint"></p>
+        <p id="generationNotice" role="status"></p>
+      </section>
+
+      <!-- ACT 01: Character Anchors -->
+      <section class="studio-card" data-editor-pane="bible" id="characterCard">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-act-badge">ACT 01</span>
+            <div class="card-title-text">
+              <span data-i18n="step1_title">角色特征锚定 (Character Anchors)</span>
+              <span class="card-title-jp">「キャラ造形・設定資料集」</span>
+            </div>
+          </div>
+          <button class="btn btn-sm" id="addCharBtn">+ <span data-i18n="add_char_btn">添加角色</span></button>
+        </div>
+        <div class="card-body">
+          <label for="seriesName" data-i18n="work_name">作品名称</label><input class="form-input" id="seriesName" maxlength="160">
+          <p style="font-size:12px; color:var(--ink-secondary); margin:10px 0 12px; font-weight:600;" data-i18n="step1_hint">
+            上传清晰正面照片并简述外貌特征（发型、眼镜、服装等）。每集仅传入本页勾选角色的参考图。
+          </p>
+          <div class="char-grid" id="charGrid">
+            <!-- Dynamically populated character slots -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 02: Story Idea & Style -->
+      <section class="studio-card" data-editor-pane="episode">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-act-badge">ACT 02</span>
+            <div class="card-title-text">
+              <span data-i18n="step2_title">本集剧情提示词与画风</span>
+              <span class="card-title-jp">「プロット構想・作画指定」</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">
+              <span data-i18n="idea_label">本集故事 / 提示词</span>
+              <span class="form-label-tag">PROMPT</span>
+            </label>
+            <textarea class="form-textarea" id="storyIdeaInput" data-i18n-ph="idea_placeholder" placeholder="直接描述本集发生的事、角色互动与对话想法，AI 会按格自动填充为分镜剧本..."></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px;">
+            <div>
+              <label class="form-label">
+                <span data-i18n="style_label">艺术画风</span>
+                <span class="form-label-tag">ART STYLE</span>
+              </label>
+              <select class="form-select" id="styleSelect">
+                <!-- Dynamically populated from API presets -->
+              </select>
+            </div>
+            <div>
+              <label class="form-label">
+                <span data-i18n="layout_label">排版构图</span>
+                <span class="form-label-tag">GRID LAYOUT</span>
+              </label>
+              <select class="form-select" id="layoutSelect">
+                <!-- Dynamically populated from API presets -->
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-jump-primary btn-lg" id="genScriptBtn">
+            ⚡ <span data-i18n="gen_script_btn">AI 编剧：生成本集分镜</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ACT 03: Script Review & Storyboard -->
+      <section class="studio-card" id="scriptReviewCard" data-editor-pane="storyboard" style="display: none;">
+        <div class="card-header" style="background:#FFF9D2;">
+          <div class="card-title-group">
+            <span class="card-act-badge" style="background:var(--ink-sumi);">ACT 03</span>
+            <div class="card-title-text">
+              <span data-i18n="step3_title">分镜剧本微调 (Storyboard Review)</span>
+              <span class="card-title-jp">「ネーム推敲」</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <p style="font-size:12px; color:var(--ink-secondary); margin-bottom:12px; font-weight:600;" data-i18n="step3_hint">
+            直接修改每格画面描述、镜头、台词和音效。生成图像时会自动把画面描述转为英文传给生图模型，气泡台词保留中文原文。
+          </p>
+          <div class="storyboard-container" id="storyboardList">
+            <!-- Dynamically populated storyboard panels -->
+          </div>
+          <div style="margin-top: 22px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-jump-danger btn-lg" id="genComicBtn">
+              💥 <span data-i18n="gen_comic_btn">生成本集漫画</span>
+            </button>
+            <button class="btn btn-sm btn-cancel-gen" id="cancelComicBtn" type="button" hidden data-i18n="cancel_gen_btn">⏹ 中断生成</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Right Controls: Live Manga Editorial Stage -->
+    <div class="studio-right">
+      <div class="preview-stage">
+        <div class="stage-top-bar">
+          <div class="stage-title">
+            <span>ACT 04</span>
+            <span data-i18n="preview_title">本集成稿</span>
+            <span class="stage-title-jp">巻頭原稿</span>
+          </div>
+          <div class="stage-toolbar">
+            <button class="btn btn-sm btn-dark" id="copyPromptBtn" style="display:none;" data-i18n="copy_prompt_btn">📋 复制英文生图提示词</button>
+            <button class="btn btn-sm" id="reletterComicBtn" style="display:none;" data-i18n="reletter_btn">✍️ 仅更新台词气泡</button>
+            <button class="btn btn-sm btn-jump-primary" id="downloadBtn" style="display:none;" data-i18n="download_btn">⬇️ 下载高清长图</button>
+            <button class="btn btn-sm btn-dark" id="rerollBtn" style="display:none;" data-i18n="reroll_btn">🎲 重新出图</button>
+            <button class="btn btn-sm btn-cancel-gen" id="cancelStageBtn" type="button" style="display:none;" data-i18n="cancel_gen_btn">⏹ 中断生成</button>
+          </div>
+        </div>
+
+        <div class="version-bar"><label for="renderVersionSelect" data-i18n="render_versions">成稿版本</label><select id="renderVersionSelect" aria-label="成稿版本 / Render version"></select><select id="autoPruneSelect" aria-label="重新生成旧版处理 / Auto-prune on regeneration"><option value="keep_prev" data-i18n="prune_mode_keep_prev">重绘自动删废稿（留上版对照）</option><option value="replace" data-i18n="prune_mode_replace">重绘自动删旧版（仅留最新1版）</option><option value="keep_all" data-i18n="prune_mode_keep_all">保留全部历史（最多20版）</option></select><button class="btn btn-sm" id="deleteVersionBtn" type="button" hidden data-i18n="delete_version">🗑️ 删此版本</button><button class="btn btn-sm" id="pruneVersionsBtn" type="button" hidden data-i18n="prune_versions">🧹 仅留本版</button><button class="btn btn-sm" id="importRenderBtn" data-i18n="import_render">导入成稿</button><input type="file" id="importRenderInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden><label><input type="checkbox" id="fitPreview" checked><span data-i18n="fit_preview">整页预览</span></label></div>
+        <p id="referenceEvidence" class="reference-evidence" hidden></p>
+        <div class="canvas-viewport fit-preview" id="canvasViewport">
+          <div class="empty-stage-box">
+            <span class="empty-kanji-stamp">ドーン！</span>
+            <h3 style="font-size:20px; font-weight:900; margin-bottom:8px; letter-spacing:0.5px;" data-i18n="empty_title">等待剧本与原稿生成</h3>
+            <p style="font-size:13px; line-height:1.6; color:#D5CEBF;" data-i18n="empty_desc">
+              在左侧上传角色照片并输入故事灵感，即可一键生成专属定制四格漫画！
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Settings Modal (Streetwear JUMP Style) -->
+  <div class="modal-overlay" id="settingsModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-text">
+          <span>⚡ API CONFIGURATION // 設定</span>
+        </div>
+        <button class="btn btn-sm btn-dark" id="closeModalBtn" style="padding:2px 8px;">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" data-i18n="platform_label">接入平台</label>
+          <select class="form-select" id="platformSelect">
+            <option value="gemini_api" data-i18n="platform_gemini">Google AI Studio (推荐，直接使用 API Key)</option>
+            <option value="vertex_ai" data-i18n="platform_vertex">Google Cloud Gemini Platform (Vertex AI API Key)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="apikey_label">API Key (密钥)</label>
+          <input type="password" class="form-input" id="apiKeyInput" data-i18n-ph="apikey_placeholder" placeholder="输入 API 密钥，并手动选择对应的接入平台">
+          <div data-i18n="key_storage_help" style="font-size:11px; color:var(--ink-muted); margin-top:6px; font-weight:600;">
+            🔒 密钥保存在本地浏览器，请求时由本地 Python 后端发送给 Google API。
+          </div>
+        </div>
+
+        <!-- Vertex AI Specific Fields (Project ID & Region Location) -->
+        <div id="vertexFieldsGroup" style="padding:12px; background:#F8FAFC; border:2px dashed #CBD5E1; border-radius:8px; margin-bottom:14px;">
+          <div style="font-size:11px; font-weight:900; color:#2563EB; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">
+            ☁️ Google Cloud Vertex AI 配置 // GCP CONFIG
+          </div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label" style="font-size:12px;" data-i18n="project_id_label">GCP 项目 ID（可选）</label>
+            <input type="text" class="form-input" id="projectIdInput" placeholder="your-project-id" style="font-size:12px; padding:6px 10px;">
+            <div data-i18n="vertex_auth_help" style="font-size:11px; margin-top:6px;">绑定 SA 的 key：填写目标项目 ID。Express 模式：留空，使用全局无项目端点。密钥前缀不能确定接入平台。</div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-size:12px;" data-i18n="location_label">模型区域 (Location)</label>
+            <select class="form-select" id="locationSelect" style="font-size:12px; padding:6px 10px;">
+              <option value="global" selected>global (强烈推荐 · 全局智能调度)</option>
+              <option value="us-central1">us-central1 (美国中部)</option>
+              <option value="asia-east1">asia-east1 (中国台湾)</option>
+              <option value="europe-west1">europe-west1 (欧洲西部)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="textModelInput" class="form-label" data-i18n="text_model_label">文本模型（分镜与改稿）</label>
+          <input class="form-input" id="textModelInput" list="textModelOptions" maxlength="200" required autocomplete="off" spellcheck="false" aria-describedby="textModelHelp" placeholder="gemini-2.5-flash">
+          <datalist id="textModelOptions"><option value="gemini-2.5-flash"></option><option value="gemini-2.5-pro"></option></datalist>
+          <p id="textModelHelp" class="page-options-hint" data-i18n="text_model_help">可选择下列模型或直接输入自定义模型 ID。用于分镜生成和整页改稿，与图像模型分别设置；使用上方平台与密钥。</p>
+        </div>
+
+        <div class="form-group">
+          <label for="modelSelect" class="form-label" data-i18n="model_label">图像模型选择</label>
+          <select class="form-select" id="modelSelect">
+            <option value="gemini-2.5-flash-image">Nano Banana 2.1 / Gemini 2.5 Flash Image (推荐 · 快速流畅)</option>
+            <option value="gemini-3-pro-image">Nano Banana 3 / Gemini 3 Pro Image (旗舰级排版与多图一致性)</option>
+            <option value="imagen-3.0-generate-002">Imagen 3.0 Generate 002 (高画质写实艺术)</option>
+          </select>
+        </div>
+
+        <div style="margin-top:18px; display:flex; flex-direction:column; align-items:flex-start; gap:10px;">
+          <button class="btn btn-sm btn-dark" id="testKeyBtn" data-i18n="test_key_btn">测试密钥有效性</button>
+          <div id="testKeyStatus" role="status" style="font-size:12px; font-weight:800; white-space:pre-wrap; overflow-wrap:anywhere; max-height:180px; overflow-y:auto; width:100%;"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-jump-primary" id="saveModalBtn" data-i18n="save_settings_btn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="productionDialog" class="production-dialog">
+    <div class="production-heading"><h2 data-i18n="production">章节与出版</h2><button type="button" class="btn btn-sm" data-close-production data-i18n="close">关闭</button></div>
+    <div class="production-columns">
+      <div>
+        <section class="production-section">
+          <h3 data-i18n="chapter_manage">章节管理</h3>
+          <label for="chapterSelect" data-i18n="chapter">所属章节</label><select id="chapterSelect" class="form-select"></select>
+          <label for="chapterTitle" data-i18n="chapter_title">章节标题</label><input id="chapterTitle" class="form-input" maxlength="200">
+          <button id="addChapterBtn" type="button" class="btn btn-sm" data-i18n="add_chapter">新增章节</button>
+          <p class="production-hint" data-i18n="chapter_hint">在“本集故事”中调整每页的所属章节；合订本按这里的章节顺序、目录中的页面顺序排列。</p>
+          <div class="production-buttons"><button id="chapterUp" type="button" class="btn btn-sm" data-i18n="move_up">章节上移</button><button id="chapterDown" type="button" class="btn btn-sm" data-i18n="move_down">章节下移</button></div>
+        </section>
+        <section class="production-section">
+          <h3 data-i18n="book_export">导出合订本</h3>
+          <div id="bookChapters" class="book-chapters"></div>
+          <label><input id="bookCovers" type="checkbox" checked><span data-i18n="include_covers">包含作品封面和章节扉页</span></label>
+          <label><input id="bookSkip" type="checkbox"><span data-i18n="skip_unrendered">跳过尚未出成稿的页面</span></label>
+          <label for="bookMode" data-i18n="initial_reading">默认阅读方式</label><select id="bookMode" class="form-select"><option value="paged" data-i18n="paged">翻页</option><option value="scroll" data-i18n="scroll">下拉</option></select>
+          <p id="bookSummary" class="production-hint" role="status"></p>
+          <button id="exportBookBtn" type="button" class="btn btn-jump-primary" data-i18n="download_book">下载离线 HTML 合订本</button>
+          <p class="production-hint" data-i18n="book_hint">导出当前选中的成稿版本。下载后双击打开，可切换翻页/下拉、跳转章节，无需联网。</p>
+        </section>
+      </div>
+      <section class="production-section cover-section">
+        <h3 data-i18n="covers">封面与章节扉页</h3>
+        <label for="coverScope" data-i18n="cover_scope">制作对象</label>
+        <select id="coverScope" class="form-select">
+          <option value="chapter" data-i18n="chapter_cover">章节扉页（按章制作）</option>
+          <option value="series" data-i18n="series_cover">作品总封面（全书主封面）</option>
+        </select>
+        <div id="coverChapterRow">
+          <label for="coverChapterSelect" data-i18n="cover_chapter_target">目标章节</label>
+          <select id="coverChapterSelect" class="form-select"></select>
+        </div>
+        <label for="coverTitlePlacement" data-i18n="cover_title_placement">文字排版位置</label>
+        <select id="coverTitlePlacement" class="form-select">
+          <option value="overlay_top" data-i18n="cover_place_top">画面上方融入（全出血描边标题）</option>
+          <option value="overlay_bottom" data-i18n="cover_place_bottom">画面下方融入（底部描边标题）</option>
+          <option value="none" data-i18n="cover_place_none">不叠加文字（纯插画封面）</option>
+        </select>
+        <label for="coverTitle" data-i18n="cover_title">画面标题</label><input id="coverTitle" class="form-input" maxlength="200">
+        <label for="coverSubtitle" data-i18n="cover_subtitle">副标题（选填）</label><input id="coverSubtitle" class="form-input" maxlength="300">
+        <label for="coverPrompt" data-i18n="cover_prompt">封面场景与人物时期</label><textarea id="coverPrompt" class="form-textarea" maxlength="10000"></textarea>
+        <fieldset class="page-cast"><legend data-i18n="cover_cast">封面登场角色</legend><div id="coverCastChoices" class="cast-choices"></div></fieldset>
+        <div class="production-buttons">
+          <button id="generateCoverBtn" type="button" class="btn btn-jump-danger" data-i18n="generate_cover">生成并保存新封面版本</button>
+          <button id="reletterCoverBtn" type="button" class="btn btn-sm" data-i18n="reletter_cover" hidden>✍️ 仅重排文字（不生图）</button>
+          <button id="cancelCoverBtn" type="button" class="btn btn-sm btn-cancel-gen" data-cancel-cover hidden data-i18n="cancel_gen_btn">⏹ 中断生成</button>
+        </div>
+        <p class="production-hint" data-i18n="cover_hint">标题会以描边字体直接融入全出血画面（无上方白条）；已有原画的版本可点「仅重排文字」免费改字或调位置。</p>
+        <select id="coverVersions" class="form-select" aria-label="封面版本 / Cover version"></select><img id="coverPreview" alt="封面预览 / Cover preview" hidden>
+        <button id="downloadCoverBtn" type="button" class="btn btn-sm" data-i18n="download_cover">下载所选封面</button>
+      </section>
+    </div>
+    <p id="productionStatus" role="status" class="production-status"></p>
+  </dialog>
+  <aside id="taskInboxPanel" class="task-inbox-panel" aria-labelledby="taskInboxHeading" hidden>
+    <div class="task-inbox-header"><h2 id="taskInboxHeading">消息盒子</h2><button id="taskInboxClose" class="btn btn-sm" type="button">收起</button></div>
+    <p class="task-inbox-note">最近 40 条 · 仅保存在此浏览器</p>
+    <ul id="taskInboxList" class="task-inbox-list"></ul>
+    <div class="task-inbox-footer"><button id="taskInboxClear" class="btn btn-sm" type="button">清除已结束</button></div>
+  </aside>
+  <button id="taskInboxToggle" class="task-inbox-toggle" type="button" aria-controls="taskInboxPanel" aria-expanded="false">
+    <span class="task-inbox-label"><strong>消息盒子</strong><span id="taskInboxBadge" class="task-inbox-badge" hidden>0</span></span>
+    <span id="taskInboxSummary" role="status">暂无进行中的任务</span>
+  </button>
+  <dialog id="deleteEpisodeDialog" class="episode-dialog" aria-labelledby="deleteEpisodeHeading">
+    <h2 id="deleteEpisodeHeading" data-i18n="delete_episode_title">永久删除本集？</h2>
+    <strong id="deleteEpisodeName"></strong><p id="deleteEpisodeDetail"></p>
+    <p id="deleteEpisodeStatus" class="episode-action-status" role="status"></p>
+    <div class="episode-dialog-actions"><button id="cancelDeleteEpisodeBtn" class="btn btn-sm" type="button" data-i18n="cancel_delete_episode">取消</button><button id="confirmDeleteEpisodeBtn" class="btn btn-sm episode-delete" type="button" data-i18n="confirm_delete_episode">永久删除本集</button></div>
+  </dialog>
+  <dialog id="batchDeleteDialog" class="episode-dialog batch-delete-dialog" aria-labelledby="batchDeleteHeading">
+    <h2 id="batchDeleteHeading" data-i18n="batch_delete_title">清理后续草稿</h2>
+    <p data-i18n="batch_delete_hint">默认勾选当前集之后、尚无任何成稿版本的草稿。当前集、前面的剧集、已有成稿及参考基准自动保留。可取消勾选需要保留的草稿；确认后将直接永久删除（不进回收站）。</p>
+    <div class="episode-dialog-actions"><button id="batchSelectAllBtn" class="btn btn-sm" type="button" data-i18n="batch_select_all">全选可清理草稿</button><button id="batchClearBtn" class="btn btn-sm" type="button" data-i18n="batch_clear_selection">取消全选</button></div>
+    <p id="batchDeleteSummary" role="status"></p><p id="batchDeleteStatus" class="episode-action-status" role="status"></p>
+    <div id="batchDeleteList" class="batch-delete-list"></div>
+    <div class="episode-dialog-actions"><button id="cancelBatchDeleteBtn" class="btn btn-sm" type="button" data-i18n="cancel_delete_episode">取消</button><button id="confirmBatchDeleteBtn" class="btn btn-sm episode-delete" type="button">永久删除选中剧集</button></div>
+  </dialog>
+  <dialog id="turnaroundDialog" class="production-dialog turnaround-dialog" aria-labelledby="turnaroundHeading">
+    <div class="production-heading"><h2 id="turnaroundHeading" data-i18n="turnaround_title">生成角色三视图（正面 + 45° + 侧面）</h2><button type="button" class="btn btn-sm" id="turnaroundCloseBtn" data-i18n="close">关闭</button></div>
+    <p id="turnaroundStatus" class="production-hint" role="status"></p>
+    <div class="turnaround-grid">
+      <div class="turnaround-pane">
+        <h3 data-i18n="turnaround_source_label">当前输入照片</h3>
+        <img id="turnaroundSourceImg" alt="参考输入照">
+        <p id="turnaroundStyleHint" class="production-hint"></p>
+        <label for="turnaroundAgeSelect" data-i18n="turnaround_age_label">目标年龄段 / 时期</label>
+        <select id="turnaroundAgeSelect" class="form-select">
+          <option value="same" data-i18n="age_same">保持原照年龄（默认）</option>
+          <option value="child" data-i18n="age_child">童年时期（约 8~10 岁）</option>
+          <option value="teen" data-i18n="age_teen">少年 / 中学时期（约 14~16 岁）</option>
+          <option value="young_adult" data-i18n="age_young_adult">青年 / 初入职场（约 20~24 岁）</option>
+          <option value="mature" data-i18n="age_mature">成年巅峰期（约 32~42 岁）</option>
+          <option value="elder" data-i18n="age_elder">中老年时期（约 55~65 岁）</option>
+        </select>
+        <label for="turnaroundNotesInput" data-i18n="turnaround_notes_label">时期服饰 / 发型补充（选填）</label>
+        <textarea id="turnaroundNotesInput" class="form-textarea turnaround-notes" rows="3" maxlength="300" data-i18n-ph="turnaround_notes_ph" placeholder="如：穿高中蓝白校服、青涩短发"></textarea>
+      </div>
+      <div class="turnaround-pane">
+        <h3 data-i18n="turnaround_result_label">三视图结果（白底无字）</h3>
+        <img id="turnaroundResultImg" alt="生成的角色三视图" hidden>
+        <div class="turnaround-save-new">
+          <label for="turnaroundNewNameInput" data-i18n="turnaround_new_name_label">另存为新角色名</label>
+          <div class="turnaround-save-row">
+            <input id="turnaroundNewNameInput" class="form-input" maxlength="80" data-i18n-ph="turnaround_new_name_ph" placeholder="如：少年王鹏">
+            <button id="turnaroundSaveNewBtn" class="btn btn-sm" type="button" data-i18n="turnaround_save_new">➕ 另存为新角色</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="episode-dialog-actions">
+      <button id="turnaroundRerollBtn" class="btn btn-sm" type="button" data-i18n="turnaround_generate">✨ 开始生成三视图</button>
+      <button id="turnaroundDownloadBtn" class="btn btn-sm" type="button" data-i18n="turnaround_download">⬇️ 下载三视图</button>
+      <button id="turnaroundApplyBtn" class="btn btn-sm btn-jump-primary" type="button" data-i18n="turnaround_apply">✅ 覆盖当前角色图</button>
+    </div>
+  </dialog>
+  <script src="/static/app.js?v=20261211-autoprune-notrash"></script>
+  <script src="/static/task-inbox.js?v=20261211-autoprune-notrash"></script>
+  <script src="/static/series.js?v=20261211-autoprune-notrash"></script>
+  <script src="/static/episodes.js?v=20261211-autoprune-notrash"></script>
+  <script src="/static/publishing.js?v=20261211-autoprune-notrash"></script>
+  <script src="/static/runtime-status.js?v=20261213-safe-reload"></script>
+</body>
+</html>

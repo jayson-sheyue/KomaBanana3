@@ -1,0 +1,47 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Local credentials and browser sessions
+.env*
+!.env.example
+.aws/
+.codex/
+.agents/
+application_default_credentials.json
+*client_secret*.json
+*service-account*.json
+*service_account*.json
+*credentials*.json
+*storageState*.json
+*storage_state*.json
+*cookies*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Creative work, photos, exports and local databases
+data/
+*.koma.json
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
+# Generated and local files
+.DS_Store
+*.DS_Store
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+node_modules/
