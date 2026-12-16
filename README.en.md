@@ -9,6 +9,8 @@
 
 **KomaBanana 3** is a lightweight, studio-grade **multi-panel comic studio** tailored for social media creators, meme makers, daily life chroniclers, and IP designers.
 
+The workspace uses “分格工坊” as its Chinese masthead and KomaBanana in English, with the tagline “Turn an idea into a story, one panel at a time.” Its header and browser title use the studio's own identity without imitating a weekly publication or displaying fictional issue numbers.
+
 The workspace combines **character references, storyboard editing, panel rendering, local lettering and series management**. Connect Google AI Studio or Vertex AI with your own API key and configure model IDs in the UI. Model availability depends on your platform access and quota.
 
 ```mermaid
@@ -30,9 +32,9 @@ flowchart LR
 2. **Two-Stage Intelligent Workflow (Script $\to$ Render)**:
    - **Stage 1 (AI Scriptwriter)**: Expands a story prompt into a structured 4 / 6 / 8 / 12-panel storyboard with shot angles, expressions, speech bubbles, and comic onomatopoeia (SFX). Editable right in the browser.
    - **Stage 2 (Rendering and Composition)**: Sends each panel and its character references to the image model, then locally lays out speech bubbles, sound effects and borders. Supports region repairs and individual panel redraws.
-3. **Studio Aesthetic System (60/30/10 Rule)**:
-   - Warm tactile newsprint background (`--bg`), carbon ink headers and hairline borders (`--accent`), and vibrant comic amber highlights (`--pop`).
-   - Distinct L0/L1/L2 material elevations with physical paper textures and comic-book drop shadows.
+3. **A workspace centered on creation**:
+   - One compact masthead and an open paper grid use serif titles, actual episode/plate numbers and ink-black primary actions. Hairline rules distinguish the directory, manuscript and artwork.
+   - Start with the story and square cast portraits; expand page settings when needed. Portrait photo actions appear on hover or keyboard focus, and stay visible on touch screens. Project management, backups, cleanup and deletion live in their own menus.
 4. **Seamless Bilingual Switching (ZH / EN)**:
    - Fully localized interface, presets, tooltips, and status messages with zero-reload toggle.
 5. **BYOK Security (Bring Your Own Key)**:
@@ -83,16 +85,16 @@ Open your browser and visit `http://127.0.0.1:8000`.
 
 ## 🛠️ Series workspace
 
-1. Create a **series**, then use **Cast & world** to choose Serial or Anthology, define recurring characters and relationships, and upload reference photos once.
-2. In **Story**, enter the episode idea. **Generate episode storyboard** opens the **Storyboard** tab, where scenes, dialogue and ending notes can be edited.
+1. Create a **series**, then use **Characters** to choose Serial or Anthology, define recurring characters and relationships, and upload reference photos once.
+2. In **Story**, enter the episode idea. **Create storyboard** opens the **Storyboard** tab, where scenes, dialogue and ending notes can be edited.
 3. Render the episode. Each attempt creates a separate version; use the version selector to return to an earlier render. **Import artwork** adds an existing local image as a version. Failed live requests preserve previous work and show the error.
 4. Choose **Add episode** to continue. Serial mode includes up to 12 preceding episode summaries, full panels from the latest 3, and an optional preceding render as a visual reference. Anthology mode reuses the cast and world without sending earlier plots or images. References improve continuity but do not guarantee identical appearances.
 
 In Serial mode, each entry can represent a page, with titles such as “Chapter 1 P01 | Outside the classroom.” The selected panel count defines a page layout; a chapter or scene can span many pages. The director preserves pauses, gestures, unfinished conversations and unresolved conflict without requiring a twist, joke or resolution on every page. Supply only the intended page beat rather than an entire chapter outline. Serial storyboards use neutral panel labels; Anthology retains the setup/build-up/twist/punchline structure.
 
-5. Changes autosave after a short pause. Wait for **Saved locally** before closing. Use **Export backup** to download a complete `.koma.json`; **Import** creates a new series without overwriting the original. If another window saved first, export the pending draft or choose **Save a copy**.
+5. Changes autosave after a short pause. Wait for **Saved locally** before closing. Open the **Project** menu and use **Export backup** to download a complete `.koma.json`; **Import** creates a new series without overwriting the original. If another window saved first, export the pending draft or choose **Save a copy**.
 
-The layout keeps episodes on the left, the editor in the center and artwork on the right. **Fit page** shows the whole strip; uncheck it to read at full width. The layout stacks on narrow screens. Chinese and English use the same saved work.
+The layout keeps episodes on the left, the editor in the center and artwork on the right. The story and cast come first, with **Style & page settings** collapsed. Use the episode list’s **⋯** menu to move an episode up or down. Episodes and artwork have separate **⋯** action menus. Short version labels keep the artwork toolbar compact; **Version details** holds model and reference information. **Fit page** shows the whole strip; uncheck it to read at full width. The layout stacks on narrow screens. Chinese and English use the same saved work.
 
 Works are stored in `data/series.sqlite3` on the computer running Python, independently of browser storage. Set `KOMA_DATA_DIR` to change the directory before launching. Creative backups exclude API settings and keys. Keep this local app bound to `127.0.0.1`; it has no multiuser login. The UI and API use the same origin.
 
@@ -103,6 +105,18 @@ Without a configured key, script and artwork generation are explicitly labeled l
 For an old page that is still open: save its artwork before closing, reselect the character photos once in the new series and use **Import artwork** for the downloaded render. The old version did not persist drafts automatically.
 
 ---
+
+## Face anchors and character consistency
+
+In **Characters**, choose **Set face anchor** and select one clear face from the existing photo or turnaround sheet, including its hairline, ears and chin. Drag a region or enter X / Y / W / H coordinates. Cropping runs locally without a model request and preserves the original reference. Face anchors are saved and included in creative backups.
+
+Each panel uses only its declared visible cast. An anchored character sends both the approved face crop and full reference: the crop supplies facial geometry and apparent age; the full image supplies hair, costume and alternate angles. Style directions change rendering without recasting the face. **Version details** lists face anchors actually attached to the request.
+
+Replacing the character image or applying a new age-stage turnaround clears the old anchor. An episode-specific photo temporarily overrides both the library photo and its face anchor, preventing an older identity from leaking into a different age stage. Resetting the episode photo restores the library anchor. Existing projects remain compatible without anchors.
+
+An anchored visible character adds one image input, which may increase input usage without increasing the number of generation requests. A panel exceeding 14 reference inputs is rejected rather than silently dropping images. [Google documents](https://aistudio.google.com/docs/image-generation#limitations) that Gemini 2.5 Flash Image works best with up to three input images; for anchored group shots, choose a model supporting more character references in Settings. The app never switches it automatically. These are reference constraints, not a guarantee of identical faces; inspect newly generated artwork. Existing versions remain unchanged until redrawn.
+
+Workflow references: [Runway character references](https://help.runwayml.com/hc/en-us/articles/40042718905875-Creating-with-Gen-4-Image-References), [Midjourney identity and style references](https://docs.midjourney.com/hc/en-us/articles/36285124473997-Omni-Reference), and [Google character reference assets](https://codelabs.developers.google.com/gemini-consistent-imagery-notebook). This app uses the configured Gemini integration; it does not send another provider's reference-weight parameters to Gemini.
 
 ## Panel counts, balloons and automatic sounds
 
@@ -159,11 +173,11 @@ Repairs, covers and fixed image references require the selected **Gemini image m
 
 New comic versions record and display the actual attached character references, including image-byte SHA-256 fingerprints in backups. This is request evidence, not proof that the model followed the image. Legacy, imported and repaired artwork has no original transmission manifest; the app does not invent one. Unreadable character photos stop generation rather than being silently omitted.
 
-**Cast on this page** controls original cast photos sent for storyboards, rendering and region repairs. List temporary roles separately; someone mentioned only in messages or phone calls need not be selected. Each storyboard panel has **Visible cast in this panel** checkboxes that bind exact character IDs; scenery and temporary-only panels can have no recurring cast selected. Unselected IDs and dialogue assigned to excluded recurring characters block generation while preserving the existing work. Legacy pages without a scope retain the original shared-cast behavior until reviewed. Covers have their own cast selection.
+**Cast for this episode** controls original cast photos sent for storyboards, rendering and region repairs. List temporary roles separately; someone mentioned only in messages or phone calls need not be selected. Each storyboard panel has **Visible cast in this panel** checkboxes that bind exact character IDs; scenery and temporary-only panels can have no recurring cast selected. Unselected IDs and dialogue assigned to excluded recurring characters block generation while preserving the existing work. Legacy pages without a scope retain the original shared-cast behavior until reviewed. Covers have their own cast selection.
 
 ## Task inbox
 
-The bottom-right inbox tracks storyboard generation, image rendering, autosave, imports, copies and backup exports with stages, elapsed time and links to the relevant page. Generation is complete only after saving succeeds. Waiting stages are shown instead of invented percentages, and autosave updates are coalesced per series.
+The header’s **Tasks** button opens an inbox that tracks storyboard generation, image rendering, autosave, imports, copies and backup exports with stages, elapsed time and links to the relevant page. Generation is complete only after saving succeeds. Waiting stages are shown instead of invented percentages, and autosave updates are coalesced per series.
 
 The latest 40 status records stay in this browser without credentials, full prompts or images. After a reload or close, unfinished requests are marked unconfirmed; they are never resubmitted automatically, and background execution is not guaranteed. **View** opens the related series page. **Clear finished** keeps running tasks. Export status means the file was handed to the browser; confirm it in Downloads.
 

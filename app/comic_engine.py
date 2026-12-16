@@ -17,7 +17,7 @@ from .models import (
     PanelGenerateRequest, PanelGenerateResponse, ComicComposeRequest, PanelScript,
 )
 from .script_engine import STYLE_DESCRIPTIONS, MONOCHROME_STYLES
-from .wardrobe import wardrobe_prompt, character_appears
+from .wardrobe import wardrobe_prompt, character_appears, spatial_context_prompt
 from .character_labels import verbatim_character_prompt
 
 logger = logging.getLogger(__name__)
@@ -204,10 +204,20 @@ def _likeness_prompt(multi_panel: bool = True) -> str:
         else ' If a Reference Image is a multi-angle turnaround sheet (front, 3/4, and side profile), use whichever angle matches the camera direction to copy face geometry accurately without reproducing the turnaround grid.'
     )
     return (
-        "\nPortrait Likeness: Render characters with a [Ref N] Reference Image as faithful semi-realistic comic portraits (seinen manga / graphic novel realism) — copy Reference Image [Ref N]'s actual skull proportions, cheek fullness, hairline/forehead visibility, eyebrow shape, eye size and eyelid structure, nose contour, and natural jawline/chin shape (whether rounded, square, or angular)."
+        "\nPortrait Likeness: Treat each [Ref N] as a distinct, persistent identity, not an inspiration for casting a similar-looking person. Copy the reference's actual skull proportions, cheek fullness, hairline/forehead visibility, eyebrow shape, eye size and eyelid structure, nose contour, and natural jawline/chin shape. If [Face N] is supplied, it is the primary face identity for that same [Ref N]; the full reference supplies hairstyle, costume, body and other views."
         + scope_note
+        + " A stylized reference already defines the character's face design: preserve its apparent age, proportions and degree of stylization instead of redesigning it into a younger, prettier or generic comic protagonist. Art-style directions control medium, color and shading, never recast the face. Expression changes only local muscle movement; it must not replace the skull, nose, eyelids or hair silhouette. Never blend facial features between different character IDs. Multiple views of one reference are ONE actor, not extra people."
         + " Never invent unprompted bangs, droop wet hair strands across an open or side-parted forehead during rain, force a pointy anime/manhua V-chin, turn eyebrows into arched blades, or swap faces into a generic urban webcomic template during smirks, shock, or dramatic chiaroscuro lighting."
     )
+
+
+def _character_identity_line(char: CharacterRef, number: int) -> str:
+    desc = (char.role_description_en or char.role_description).strip()
+    face = f' [Face {number}] is the approved primary face; [Ref {number}] supplies the full appearance and other angles.' if char.face_image_base64 else ''
+    return (f'- [Ref {number}] {char.name} (character_id={json.dumps(char.id, ensure_ascii=False)})'
+            + (f': {desc}' if desc else '')
+            + (f'. Reference Image {number} ([Ref {number}]) anchors this identity' if not char.face_image_base64 else '')
+            + '. Preserve this exact individual, facial geometry, apparent age and hairline in every shot.' + face)
 
 
 def _match_panel_characters(panel: PanelScript, characters: List[CharacterRef], ref_by_id: Dict[str, int]) -> List[CharacterRef]:
@@ -221,6 +231,8 @@ def _match_panel_characters(panel: PanelScript, characters: List[CharacterRef], 
 
 
 def _attach_character_refs(contents: List[Any], characters: List[CharacterRef], style: str, types: Any) -> List[Dict[str, Any]]:
+    if sum(1 + bool(char.face_image_base64) for char in characters if char.image_base64) > 14:
+        raise ValueError('This request exceeds 14 reference images. Reduce the cast or use full references without extra face crops.')
     manifest = []
     reference_number = 0
     for idx, char in enumerate(characters, 1):
@@ -228,6 +240,11 @@ def _attach_character_refs(contents: List[Any], characters: List[CharacterRef], 
             continue
         img_bytes, mime_type = _decode_reference_image(char.image_base64, char.name)
         reference_number += 1
+        if char.face_image_base64:
+            face_bytes, face_mime = _decode_reference_image(char.face_image_base64, f'{char.name} face anchor')
+            contents.append(f'[Face {reference_number}] ({char.name}, character_id={json.dumps(char.id, ensure_ascii=False)}) — approved PRIMARY FACE identity for [Ref {reference_number}]. Copy its face proportions, age, eyes, nose, jaw and hairline. This is the SAME individual as the next full reference, never another actor:')
+            contents.append(types.Part.from_bytes(data=face_bytes, mime_type=face_mime))
+            manifest.append(dict(kind='identity', character_id=char.id, character_name=char.name, reference_number=reference_number, usage='primary_face', image_sha256=hashlib.sha256(face_bytes).hexdigest()))
         monochrome_ref = (
             '; render in bold high-contrast black ink with solid pitch-black dark fills ONLY (no color)'
             if style in MONOCHROME_STYLES
@@ -238,7 +255,7 @@ def _attach_character_refs(contents: List[Any], characters: List[CharacterRef], 
             f"(preserve exact facial structure, hairline, eyes, nose, and jawline across front, three-quarter, and side-profile views{monochrome_ref}):"
         )
         contents.append(types.Part.from_bytes(data=img_bytes, mime_type=mime_type))
-        manifest.append(dict(kind='character', character_id=char.id, character_name=char.name, reference_number=reference_number, image_sha256=hashlib.sha256(img_bytes).hexdigest()))
+        manifest.append(dict(kind='character', character_id=char.id, character_name=char.name, reference_number=reference_number, usage='appearance' if char.face_image_base64 else 'identity_and_appearance', image_sha256=hashlib.sha256(img_bytes).hexdigest()))
         logger.info(f"Attached character reference {idx} ({char.name})")
     return manifest
 
@@ -308,9 +325,7 @@ def build_comic_prompt(req: ComicGenerateRequest) -> str:
             image_index += 1
             ref_by_id[char.id] = image_index
             ref_by_name[char.name] = image_index
-            char_notes.append(
-                f"- [Ref {image_index}] {char.name}{desc_part}. Reference Image {image_index} ([Ref {image_index}]) is {char.name}'s exact face — strictly preserve their facial structure, hairline, eyes, nose, and jawline across every panel."
-            )
+            char_notes.append(_character_identity_line(char, image_index))
         else:
             char_notes.append(f"- Character {i} ({char.name}){desc_part}.")
     char_section = '\n'.join(char_notes) or '- Maintain consistent character appearance across all panels.'
@@ -340,7 +355,7 @@ def build_comic_prompt(req: ComicGenerateRequest) -> str:
             scene = _sanitize_photo_anchored_scene(scene)
         if monochrome:
             scene = _neutralize_monochrome_hues(scene)
-        lines = [f'Panel {panel.panel_number} ({shot}): {scene}', wardrobe, verbatim_character_prompt(panel)]
+        lines = [f'Panel {panel.panel_number} ({shot}): {scene}', wardrobe, verbatim_character_prompt(panel, req.characters)]
         matched_chars = _match_panel_characters(panel, req.characters, ref_by_id)
         if matched_chars:
             bindings = '; '.join(f'{c.name} = [Ref {ref_by_id[c.id]}]' for c in matched_chars)
@@ -722,6 +737,8 @@ def build_single_panel_prompt(req: PanelGenerateRequest) -> Tuple[str, List[Char
             ref_by_id[c.id] = idx
 
     matched_chars = _match_panel_characters(panel, req.characters, ref_by_id)
+    if sum(1 + bool(c.face_image_base64) for c in matched_chars) > 14:
+        raise ValueError('This panel exceeds 14 reference images. Reduce its visible cast or use full references without extra face crops.')
     local_chars: List[CharacterRef] = []
     local_ref_map: Dict[str, str] = {}
     char_lines = []
@@ -729,16 +746,14 @@ def build_single_panel_prompt(req: PanelGenerateRequest) -> Tuple[str, List[Char
         local_chars.append(c)
         if c.id in ref_by_id:
             local_ref_map[f'[Ref {ref_by_id[c.id]}]'] = f'[Ref {local_i}]'
-        desc = (c.role_description_en or c.role_description).strip()
-        desc_part = f': {desc}' if desc else ''
-        char_lines.append(
-            f"- [Ref {local_i}] {c.name}{desc_part}. Reference Image {local_i} ([Ref {local_i}]) is {c.name}'s exact face — copy their skull proportions, hairline, eyebrows, eye size, nose, and jawline faithfully."
-        )
+        char_lines.append(_character_identity_line(c, local_i))
 
     shot = (panel.shot_type_en or panel.shot_type or 'Medium Shot').strip()
     scene = (panel.scene_description_en or panel.scene_description).strip()
     if local_ref_map:
-        scene = re.sub(r'\[Ref \d+\]', lambda m: local_ref_map.get(m.group(0), m.group(0)), scene)
+        scene = re.sub(r'\[Ref \d+\]', lambda m: local_ref_map.get(m.group(0), ''), scene)
+    else:
+        scene = re.sub(r'\[Ref \d+\]', '', scene)
     if local_chars:
         scene = _sanitize_photo_anchored_scene(scene)
     if monochrome:
@@ -753,6 +768,17 @@ def build_single_panel_prompt(req: PanelGenerateRequest) -> Tuple[str, List[Char
     cast_section = "\n".join(char_lines) if char_lines else "- No reference portraits are needed for this shot; any incidental/background people should look ordinary and distinct."
     likeness_line = _likeness_prompt(multi_panel=False) if local_chars else ""
     color_mode_line = _color_mode_prompt(monochrome)
+    visible_cast_rule = ''
+    if panel.character_ids is not None:
+        visible = ', '.join(f'{c.name} (id={c.id})' for c in req.characters if c.id in panel.character_ids) or 'NONE'
+        visible_cast_rule = f'\n- Fixed-library actors visible in this frame: {visible}. Shared wardrobe entries and stale reference tags never add other actors. Preserve only explicitly requested temporary/background people.'
+    spatial_context = spatial_context_prompt(panel, req.page_panels or [panel], req.characters)
+    if local_chars and spatial_context:
+        spatial_context = _sanitize_photo_anchored_scene(spatial_context)
+    if monochrome and spatial_context:
+        spatial_context = _neutralize_monochrome_hues(spatial_context)
+    spatial_block = f"\n\n{spatial_context}" if spatial_context else ""
+
     wardrobe = wardrobe_prompt(req.page_panels or [panel], req.characters)
     if local_chars:
         wardrobe = _sanitize_photo_anchored_scene(wardrobe)
@@ -766,15 +792,15 @@ Art style: {style_desc}.{color_mode_line}{likeness_line}
 Character identity locks in this frame:
 {cast_section}
 
-Scene direction: {scene}
+Scene direction: {scene}{spatial_block}
 
 {wardrobe}
 
-{verbatim_character_prompt(panel)}
+{verbatim_character_prompt(panel, req.characters)}
 
 Strict rules:
 - Illustrate ONLY this single scene as one unified artwork filling the entire canvas cleanly (NO comic borders, NO gutters, NO split panels).
-- PURE ARTWORK ONLY: draw ZERO speech balloons, ZERO text boxes, ZERO subtitles, ZERO sound-effect lettering, ZERO panel numbers, and ZERO watermarks — dialogue and lettering will be typeset programmatically afterwards.{headroom_rule}'''.strip()
+- PURE ARTWORK ONLY: draw ZERO speech balloons, ZERO text boxes, ZERO subtitles, ZERO sound-effect lettering, ZERO panel numbers, and ZERO watermarks — dialogue and lettering will be typeset programmatically afterwards.{headroom_rule}{visible_cast_rule}'''.strip()
     return prompt, local_chars
 
 
@@ -801,8 +827,8 @@ async def generate_single_panel(req: PanelGenerateRequest) -> PanelGenerateRespo
     if 'imagen' in (req.model or '').lower():
         raise ValueError('逐格精绘模式需要 Gemini 多模态图像模型（当前选择的 Imagen 不支持参考图输入）。')
     api_key = req.api_key or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    prompt, _ = build_single_panel_prompt(req)
     if not api_key:
-        prompt, _ = build_single_panel_prompt(req)
         return PanelGenerateResponse(
             status="demo_preview",
             panel_number=req.panel.panel_number,

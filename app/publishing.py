@@ -14,6 +14,7 @@ from .models import CharacterRef, ComicGenerateResponse
 from .series_store import SeriesProject, validate_image
 from .script_engine import STYLE_DESCRIPTIONS, MONOCHROME_STYLES
 from .comic_engine import (
+    _character_identity_line,
     _attach_character_refs,
     _color_mode_prompt,
     _has_non_ascii,
@@ -285,9 +286,7 @@ async def generate_cover(req: CoverRequest):
         desc_part = f': {desc}' if desc else ''
         if c.image_base64:
             ref_num += 1
-            char_lines.append(
-                f"- [Ref {ref_num}] {c.name}{desc_part}. Reference Image {ref_num} ([Ref {ref_num}]) is {c.name}'s exact face — copy their skull proportions, hairline, eyebrows, eye size, nose, and jawline faithfully."
-            )
+            char_lines.append(_character_identity_line(c, ref_num))
         else:
             char_lines.append(f'- {c.name}{desc_part}.')
 

@@ -1,7 +1,7 @@
 /* Chapter authoring, page cast selection, covers, and offline books. */
 (() => {
-  const zh={production:'章节与出版',close:'关闭',chapter:'所属章节',chapter_manage:'章节管理',chapter_title:'章节标题',add_chapter:'新增章节',move_up:'章节上移',move_down:'章节下移',chapter_hint:'在“本集故事”中调整每页的所属章节；合订本按章节顺序、目录中的页面顺序排列。',book_export:'导出合订本',include_covers:'包含作品封面和章节扉页',skip_unrendered:'跳过尚未出成稿的页面',initial_reading:'默认阅读方式',paged:'翻页',scroll:'下拉',download_book:'下载离线 HTML 合订本',book_hint:'导出当前选中的成稿版本。下载后双击打开，可切换翻页/下拉、跳转章节，无需联网。',covers:'封面与章节扉页',cover_scope:'制作对象',chapter_cover:'章节扉页（按章制作）',series_cover:'作品总封面（全书主封面）',cover_chapter_target:'目标章节',cover_title_placement:'文字排版位置',cover_place_top:'画面上方融入（全出血描边标题）',cover_place_bottom:'画面下方融入（底部描边标题）',cover_place_none:'不叠加文字（纯插画封面）',cover_title:'画面标题',cover_subtitle:'副标题（选填）',cover_prompt:'封面场景描述',generate_cover:'生成并保存新封面版本',reletter_cover:'✍️ 仅重排文字（不生图）',cover_hint:'标题会以描边字体直接融入全出血画面（无上方白条）；已有原画的版本可点「仅重排文字」免费改字或调位置。',download_cover:'下载所选封面',no_cover:'尚未制作封面',model_required:'此功能需要已配置的 Gemini 图像模型；不会自动切换模型。',empty_book:'请选择至少一个有成稿的章节。',chapter_default:'正文',page_cast:'本集出场角色与参考照',page_cast_hint:'每集默认不选，请仅勾选本集出场且需要人脸参考的少数角色，或单独上传本集专用参考照。',cover_cast:'封面登场角色'};
-  const en={production:'Chapters & publishing',close:'Close',chapter:'Chapter',chapter_manage:'Manage chapters',chapter_title:'Chapter title',add_chapter:'Add chapter',move_up:'Move chapter up',move_down:'Move chapter down',chapter_hint:'Assign each page in Story. Books follow chapter order, then page order in the directory.',book_export:'Export collected edition',include_covers:'Include book and chapter covers',skip_unrendered:'Skip pages without final artwork',initial_reading:'Initial reading mode',paged:'Paged',scroll:'Scroll',download_book:'Download offline HTML book',book_hint:'Exports selected final versions. Open the downloaded file offline, switch paged/scroll modes and jump to chapters.',covers:'Book & chapter covers',cover_scope:'Cover for',chapter_cover:'Selected chapter',series_cover:'Entire book',cover_chapter_target:'Target chapter',cover_title_placement:'Title overlay placement',cover_place_top:'Blend at top (full-bleed)',cover_place_bottom:'Blend at bottom (full-bleed)',cover_place_none:'No text overlay (art only)',cover_title:'Printed title',cover_subtitle:'Subtitle (optional)',cover_prompt:'Cover scene description',generate_cover:'Generate and save new cover version',reletter_cover:'✍️ Re-typeset text only',cover_hint:'Title is blended directly onto the full-bleed artwork with outline stroke. Re-typeset existing covers without spending image quota.',download_cover:'Download selected cover',no_cover:'No cover yet',model_required:'Configure a Gemini image model for this feature. The app will not switch models automatically.',empty_book:'Select at least one chapter with final artwork.',chapter_default:'Main story',page_cast:'Episode cast & reference photos',page_cast_hint:'Nothing is selected by default on a new episode. Check only the few characters appearing here or upload episode-specific photos.',cover_cast:'Cover cast'};
+  const zh={production:'出版与导出',close:'关闭',chapter:'所属章节',chapter_manage:'章节管理',chapter_title:'章节标题',add_chapter:'新增章节',move_up:'章节上移',move_down:'章节下移',chapter_hint:'在“本集故事”中调整每页的所属章节；合订本按章节顺序、目录中的页面顺序排列。',book_export:'导出合订本',include_covers:'包含作品封面和章节扉页',skip_unrendered:'跳过尚未出成稿的页面',initial_reading:'默认阅读方式',paged:'翻页',scroll:'下拉',download_book:'下载离线 HTML 合订本',book_hint:'导出当前选中的成稿版本。下载后双击打开，可切换翻页/下拉、跳转章节，无需联网。',covers:'封面与章节扉页',cover_scope:'制作对象',chapter_cover:'章节扉页（按章制作）',series_cover:'作品总封面（全书主封面）',cover_chapter_target:'目标章节',cover_title_placement:'文字排版位置',cover_place_top:'画面上方融入（全出血描边标题）',cover_place_bottom:'画面下方融入（底部描边标题）',cover_place_none:'不叠加文字（纯插画封面）',cover_title:'画面标题',cover_subtitle:'副标题（选填）',cover_prompt:'封面场景描述',generate_cover:'生成并保存新封面版本',reletter_cover:'✍️ 仅重排文字（不生图）',cover_hint:'标题会以描边字体直接融入全出血画面（无上方白条）；已有原画的版本可点「仅重排文字」免费改字或调位置。',download_cover:'下载所选封面',no_cover:'尚未制作封面',model_required:'此功能需要已配置的 Gemini 图像模型；不会自动切换模型。',empty_book:'请选择至少一个有成稿的章节。',chapter_default:'正文',page_cast:'出场角色',page_cast_hint:'勾选角色以沿用其外貌，也可为本集替换参考照。',cover_cast:'封面登场角色'};
+  const en={production:'Chapters & publishing',close:'Close',chapter:'Chapter',chapter_manage:'Manage chapters',chapter_title:'Chapter title',add_chapter:'Add chapter',move_up:'Move chapter up',move_down:'Move chapter down',chapter_hint:'Assign each page in Story. Books follow chapter order, then page order in the directory.',book_export:'Export collected edition',include_covers:'Include book and chapter covers',skip_unrendered:'Skip pages without final artwork',initial_reading:'Initial reading mode',paged:'Paged',scroll:'Scroll',download_book:'Download offline HTML book',book_hint:'Exports selected final versions. Open the downloaded file offline, switch paged/scroll modes and jump to chapters.',covers:'Book & chapter covers',cover_scope:'Cover for',chapter_cover:'Selected chapter',series_cover:'Entire book',cover_chapter_target:'Target chapter',cover_title_placement:'Title overlay placement',cover_place_top:'Blend at top (full-bleed)',cover_place_bottom:'Blend at bottom (full-bleed)',cover_place_none:'No text overlay (art only)',cover_title:'Printed title',cover_subtitle:'Subtitle (optional)',cover_prompt:'Cover scene description',generate_cover:'Generate and save new cover version',reletter_cover:'✍️ Re-typeset text only',cover_hint:'Title is blended directly onto the full-bleed artwork with outline stroke. Re-typeset existing covers without spending image quota.',download_cover:'Download selected cover',no_cover:'No cover yet',model_required:'Configure a Gemini image model for this feature. The app will not switch models automatically.',empty_book:'Select at least one chapter with final artwork.',chapter_default:'Main story',page_cast:'Cast for this episode',page_cast_hint:'Select characters to reuse their appearance, or choose an episode-specific reference.',cover_cast:'Cover cast'};
   Object.assign(I18N.zh,zh);
   Object.assign(I18N.en,en);
   const finalVersion=e=>(e?.renders||[]).find(v=>v.id===e.selected_render_id && ['success','imported'].includes(v.result.status));
@@ -40,7 +40,7 @@
     pageCharacters(episode=this.episode()) {
       const ids=Array.isArray(episode?.cast_ids)?episode.cast_ids:[];
       const overrides=episode?.cast_photos||{};
-      return this.characters.filter(c=>ids.includes(c.id)).map(c=>overrides[c.id]?{...c,image_base64:overrides[c.id],role_description_en:''}:c);
+      return this.characters.filter(c=>ids.includes(c.id)).map(c=>overrides[c.id]?{...c,image_base64:overrides[c.id],face_image_base64:null,role_description_en:''}:c);
     }
     selectedChapter() {return this.project?.chapters?.find(c=>c.id===this.pui?.chapterSelect.value)||this.chapter();}
     installProject(project) {inferChapters(project);super.installProject(project);this.renderChapterPicker();}
@@ -79,32 +79,37 @@
       const episode=this.episode(),node=this.pui.pageCastChoices;
       const selected=Array.isArray(episode?.cast_ids)?episode.cast_ids:[];
       const overrides=episode?.cast_photos||{};
+      const focusedId=node.contains(document.activeElement)&&document.activeElement?.type==='checkbox'?document.activeElement.value:null;
       node.replaceChildren(...this.characters.map(c=>{
         const isSelected=selected.includes(c.id),customPhoto=overrides[c.id],activePhoto=customPhoto||c.image_base64;
         const card=document.createElement('div');card.className='cast-choice-card'+(isSelected?' selected':'');
         const label=document.createElement('label'),input=document.createElement('input');
         input.type='checkbox';input.value=c.id;input.checked=isSelected;input.disabled=this.pageBusy();
         input.onchange=()=>{episode.cast_ids=[...node.querySelectorAll('input[type="checkbox"]:checked')].map(el=>el.value);this.invalidateScriptEnglish();this.markDirty();this.renderPageCast();};
-        if(activePhoto){const img=document.createElement('img');img.className='cast-choice-thumb';img.src=activePhoto;img.alt=c.name;label.append(input,img,document.createTextNode(c.name));}
-        else label.append(input,document.createTextNode(c.name));
+        label.title=c.name;label.append(input);
+        if(activePhoto){const img=document.createElement('img');img.className='cast-choice-thumb';img.src=activePhoto;img.alt='';label.append(img);}
+        else {const portrait=document.createElement('span');portrait.className='cast-choice-placeholder';portrait.setAttribute('aria-hidden','true');portrait.textContent=Array.from(c.name||'?')[0];label.append(portrait);}
+        const name=document.createElement('span');name.className='cast-choice-name';name.textContent=c.name;label.append(name);
         card.append(label);
-        if(customPhoto){const tag=document.createElement('span');tag.className='cast-choice-tag';tag.textContent=this.lang==='zh'?'本集专用图':'Episode photo';card.append(tag);}
+        if(customPhoto){const tag=document.createElement('span');tag.className='cast-choice-tag';tag.textContent='EP';tag.title=this.lang==='zh'?'本集专用图':'Episode photo';card.append(tag);}
         const actions=document.createElement('span');actions.className='cast-choice-actions';
         const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/png,image/jpeg,image/webp,image/gif';fileInput.hidden=true;
         fileInput.onchange=event=>{this.uploadEpisodePhoto(c.id,event.target.files[0]);fileInput.value='';};
         const uploadBtn=document.createElement('button');uploadBtn.type='button';uploadBtn.className='btn btn-sm';uploadBtn.disabled=this.pageBusy();
-        uploadBtn.textContent=customPhoto?(this.lang==='zh'?'重传本集图':'Replace'):(this.lang==='zh'?'传本集图':'Episode photo');
+        const uploadLabel=this.lang==='zh'?`替换${c.name}的本集参考照`:`Episode photo for ${c.name}`;
+        uploadBtn.textContent='↥';uploadBtn.title=uploadLabel;uploadBtn.setAttribute('aria-label',uploadLabel);
         uploadBtn.onclick=()=>fileInput.click();
         actions.append(fileInput,uploadBtn);
-        if(customPhoto){const resetBtn=document.createElement('button');resetBtn.type='button';resetBtn.className='btn btn-sm';resetBtn.disabled=this.pageBusy();resetBtn.textContent=this.lang==='zh'?'恢复库图':'Reset';resetBtn.onclick=()=>this.clearEpisodePhoto(c.id);actions.append(resetBtn);}
+        if(customPhoto){const resetBtn=document.createElement('button');resetBtn.type='button';resetBtn.className='btn btn-sm';resetBtn.disabled=this.pageBusy();resetBtn.textContent='↶';resetBtn.title=this.lang==='zh'?`恢复${c.name}的角色库照片`:`Restore library photo for ${c.name}`;resetBtn.setAttribute('aria-label',resetBtn.title);resetBtn.onclick=()=>this.clearEpisodePhoto(c.id);actions.append(resetBtn);}
         card.append(actions);
         return card;
       }));
+      if(focusedId)[...node.querySelectorAll('input[type="checkbox"]')].find(input=>input.value===focusedId)?.focus();
       if(this.pui.pageCastSummary){
         const chosen=this.pageCharacters(),photoCount=chosen.filter(c=>c.image_base64).length;
-        if(!chosen.length)this.pui.pageCastSummary.textContent=this.lang==='zh'?'本集未选角色（不会传入角色库照片）。请按需勾选 1~3 位，或点击“传本集图”单独上传。':'No cast selected for this episode (library photos are not sent). Pick 1–3 characters or upload episode-specific photos.';
-        else if(photoCount>3)this.pui.pageCastSummary.textContent=this.lang==='zh'?`⚠️ 已选 ${chosen.length} 位角色（${photoCount} 张参考照）：参考照过多容易面部漂移，建议控制在 1~3 张。`:`⚠️ ${chosen.length} characters (${photoCount} photos) selected; keeping to 1–3 reduces facial drift.`;
-        else this.pui.pageCastSummary.textContent=this.lang==='zh'?`本集将传入 ${photoCount} 张参考照：${chosen.map(c=>c.name).join('、')}（未勾选的不传）。`:`Sending ${photoCount} reference photo(s) for: ${chosen.map(c=>c.name).join(', ')}.`;
+        if(!chosen.length)this.pui.pageCastSummary.textContent=this.lang==='zh'?this.characters.length?'选择这一集的出场角色':'可先写故事，再添加角色':this.characters.length?'Choose who appears in this episode':'Start writing, then add your cast';
+        else if(photoCount>3)this.pui.pageCastSummary.textContent=this.lang==='zh'?`已选 ${chosen.length} 位角色。多人同框时，请逐格核对出镜名单与人脸基准。`:`${chosen.length} characters selected. Check each panel's visible cast and face anchors for group shots.`;
+        else {const faces=chosen.filter(c=>c.face_image_base64).length;this.pui.pageCastSummary.textContent=(this.lang==='zh'?`已选 ${chosen.length} 位角色`:`${chosen.length} character${chosen.length===1?'':'s'} selected`)+(faces?(this.lang==='zh'?` · 人脸基准 ${faces} 位`:` · Faces ${faces}`):'');}
       }
     }
     renderPreview() {super.renderPreview();this.updateProductionButtons();}
@@ -136,6 +141,7 @@
       if(!this.pui || !this.project)return;
       this.pui.episodeChapter.replaceChildren(...this.project.chapters.map(c=>new Option(c.title,c.id)));
       this.pui.episodeChapter.value=this.episode()?.chapter_id||'';
+      this.updateEpisodeFolio?.();
     }
     async openProduction() {
       if(!this.project)return;
@@ -268,7 +274,7 @@
       const u=this.pui;
       u.productionBtn.onclick=()=>this.openProduction();
       document.querySelector('[data-close-production]').onclick=()=>u.productionDialog.close();
-      u.episodeChapter.onchange=()=>this.markDirty();
+      u.episodeChapter.onchange=()=>{this.markDirty();this.updateEpisodeFolio();};
       u.chapterSelect.onchange=()=>this.renderProduction();u.coverScope.onchange=()=>this.loadCoverFields();
       if(u.coverChapterSelect)u.coverChapterSelect.onchange=()=>{u.chapterSelect.value=u.coverChapterSelect.value;this.renderProduction();};
       if(u.coverTitlePlacement)u.coverTitlePlacement.onchange=()=>this.captureCover();

@@ -1,11 +1,15 @@
 /* Local series workspace. Project snapshots contain creative work, never settings/keys. */
 const SERIES_WORDS = {
   zh: {
-    idea_label:'本集故事 / 提示词',generating_script:'正在按提示词编排分镜…',panel_count_label:'本页格数', panel_count_hint:'6 格以上推荐网格排版；12 格的单格和文字会更小，也可以拆成多页。', sound_mode_label:'场景音效', sound_auto:'按场景自动生成', sound_none:'不画拟声词',
+    project_actions:'作品管理',episode_actions:'本集操作',episode_list_actions:'剧集目录操作',artwork_actions:'成稿操作',editor_content:'编辑内容',
+    backup_hint:'备份包含角色、故事与成稿，建议定期留存。',manage_cast:'管理角色',page_settings:'画风与画面设置',
+    story_next:'先编排分镜，再绘制成稿',version_policy:'生成新版时',render_details:'版本详情',
+
+    idea_label:'本集故事',generating_script:'正在按提示词编排分镜…',panel_count_label:'格数', panel_count_hint:'6 格以上推荐网格排版；12 格的单格和文字会更小，也可以拆成多页。', sound_mode_label:'场景音效', sound_auto:'按场景自动生成', sound_none:'不画拟声词',
     bubble_speaker:'说话人（不印在图里）',bubble_speech:'对白',bubble_thought:'心理活动',bubble_whisper:'轻声',bubble_shout:'喊话',bubble_text_hint:'只填实际台词，无需姓名或“内心独白”等前缀',add_bubble:'＋ 添加气泡',remove_bubble:'删除气泡',sfx_placeholder:'💥 拟声词 / 音效 (可留空)',
-    works:'我的作品', new_work:'＋ 新作品', delete_work:'删除作品', save_now:'保存', save_copy:'另存副本', export_work:'导出备份', import_work:'导入',
-    episodes:'剧集目录', next_episode:'＋ 新增一集', episode_tab:'本集故事', storyboard_tab:'分镜编辑', bible_tab:'角色库',
-    local_note:'作品自动保存在本机。备份包含角色照片、剧本与全部成稿版本，不含 API 密钥。',
+    works:'作品', new_work:'新建作品', delete_work:'删除作品', save_now:'立即保存', save_copy:'另存副本', export_work:'导出备份', import_work:'导入备份',
+    episodes:'剧集', next_episode:'＋ 新增一集', episode_tab:'故事', storyboard_tab:'分镜', bible_tab:'角色',
+    local_note:'自动保存在本机',
     duplicate_episode:'复制本集', episode_title:'本集标题',
     move_episode_up:'↑ 上移本集', move_episode_down:'↓ 下移本集', episode_moved:'已移至第 {position} 集。', episode_order_busy:'任务进行中，完成后可调整剧集顺序。',
     work_name:'作品名称',
@@ -18,18 +22,22 @@ const SERIES_WORDS = {
     restored:'已导入为新作品，原作品未覆盖。', import_error:'导入失败：请选择本工具导出的完整 JSON 备份。',
     input_names:'分镜已生成，可直接修改画面、镜头、台词和音效。', full_episode:'每集最多保留 20 个成稿版本，请复制本集后继续。',
     max_episodes:'一部作品最多 100 集，请导出备份后新建作品。', nothing:'请先创建作品。',
-    step1_title:'角色库与参考图', step1_hint:'上传清晰正面照片并简述外貌特征（发型、眼镜、服装等）。每集仅传入本页勾选角色的参考图；可点击“生成三视图”提取正/45°/侧面规范设定图。',
-    step2_title:'本集剧情提示词与画风', step3_title:'分镜编辑', step3_hint:'直接修改每格画面描述、镜头、台词和音效。生成图像时会自动把画面描述转为英文传给生图模型，气泡台词保留中文原文。',
-    preview_title:'本集成稿', gen_script_btn:'生成本集分镜', gen_comic_btn:'生成本集漫画', reroll_btn:'重新出图', cancel_gen_btn:'⏹ 中断生成', cancelled_notice:'已手动中断生成，可直接微调后重试。',
-    delete_version:'🗑️ 删此版本', prune_versions:'🧹 仅留本版', prune_project:'🗜️ 清理旧版',
-    prune_mode_keep_prev:'重绘自动删废稿（留上版对照）', prune_mode_replace:'重绘自动删旧版（仅留最新1版）', prune_mode_keep_all:'保留全部历史（最多20版）',
+    step1_title:'角色与设定', step1_hint:'为人物添加照片和外貌设定，在各集沿用。三视图可帮助整理角色造型。',
+    step2_title:'写下这一集', step3_title:'分镜编辑', step3_hint:'逐格调整画面、镜头与对白。满意后，绘制这一页。',
+    preview_title:'本集成稿', gen_script_btn:'生成分镜', gen_comic_btn:'生成本集漫画', reroll_btn:'重新出图', cancel_gen_btn:'⏹ 中断生成', cancelled_notice:'已手动中断生成，可直接微调后重试。',
+    delete_version:'删除本版', prune_versions:'仅保留本版', prune_project:'清理旧版',
+    prune_mode_keep_prev:'清理旧稿，留上版对照', prune_mode_replace:'仅保留最新版', prune_mode_keep_all:'保留全部（最多20版）',
   },
   en: {
-    idea_label:'Episode story / Prompt',generating_script:'Planning panels and balloons…',panel_count_label:'Panels on this page',panel_count_hint:'Grid layout is recommended for 6+ panels. Twelve panels make text smaller; splitting pages is also available.',sound_mode_label:'Scene sounds',sound_auto:'Automatic from scene',sound_none:'No sound lettering',
+    project_actions:'Project',episode_actions:'Episode actions',episode_list_actions:'Episode list actions',artwork_actions:'Artwork actions',editor_content:'Edit content',
+    backup_hint:'Keep a backup of your cast, stories and artwork.',manage_cast:'Manage cast',page_settings:'Style & page settings',
+    story_next:'Plan the panels, then render the page',version_policy:'When creating a version',render_details:'Version details',
+
+    idea_label:'Episode story / Prompt',generating_script:'Planning panels and balloons…',panel_count_label:'Panels',panel_count_hint:'Grid layout is recommended for 6+ panels. Twelve panels make text smaller; splitting pages is also available.',sound_mode_label:'Scene sounds',sound_auto:'Automatic from scene',sound_none:'No sound lettering',
     bubble_speaker:'Speaker (not printed)',bubble_speech:'Speech',bubble_thought:'Thought',bubble_whisper:'Whisper',bubble_shout:'Shout',bubble_text_hint:'Actual words only; no speaker/type prefixes',add_bubble:'+ Add balloon',remove_bubble:'Remove balloon',sfx_placeholder:'💥 Comic SFX (optional)',
     works:'My series', new_work:'+ New series', delete_work:'Delete series', save_now:'Save', save_copy:'Save a copy', export_work:'Export backup', import_work:'Import',
     episodes:'Episodes', next_episode:'+ Add episode', episode_tab:'Story', storyboard_tab:'Storyboard', bible_tab:'Characters',
-    local_note:'Automatically saved on this computer. Backups include cast photos, scripts and all renders, without API keys.',
+    local_note:'Saved on this computer',
     duplicate_episode:'Duplicate', episode_title:'Episode title',
     move_episode_up:'↑ Move up', move_episode_down:'↓ Move down', episode_moved:'Moved to position {position}.', episode_order_busy:'Wait for the running task before reordering episodes.',
     work_name:'Series name',
@@ -42,11 +50,11 @@ const SERIES_WORDS = {
     restored:'Imported as a new series. Existing work was preserved.', import_error:'Import failed: choose a complete JSON backup exported by this tool.',
     input_names:'Storyboard ready. Edit any panel scene, camera, dialogue, or SFX below.', full_episode:'Each episode supports 20 render versions. Duplicate this episode to continue.',
     max_episodes:'Each series supports 100 episodes. Export a backup and create another series.', nothing:'Create a series first.',
-    step1_title:'Character library & reference photos', step1_hint:'Upload clear photos and concise visual traits. Only characters checked for the current episode are sent to the image model. Click "3-View Sheet" to generate front/45°/profile turnarounds.',
-    step2_title:'Episode prompt & style', step3_title:'Storyboard', step3_hint:'Edit scene descriptions, camera shots, dialogue, and SFX. Visual descriptions are translated to English before image generation while dialogue stays verbatim.',
-    preview_title:'Episode artwork', gen_script_btn:'Generate episode storyboard', gen_comic_btn:'Render episode', reroll_btn:'New version', cancel_gen_btn:'⏹ Stop generation', cancelled_notice:'Generation cancelled. Edit settings and retry when ready.',
-    delete_version:'🗑️ Delete version', prune_versions:'🧹 Keep selected only', prune_project:'🗜️ Prune old versions',
-    prune_mode_keep_prev:'Auto-prune old drafts (keep prev)', prune_mode_replace:'Auto-prune all old (keep latest 1)', prune_mode_keep_all:'Keep all versions (up to 20)',
+    step1_title:'Character library & reference photos', step1_hint:'Add photos and appearance notes to reuse your cast across episodes. A 3-view sheet can help define each character.',
+    step2_title:'Write this episode', step3_title:'Storyboard', step3_hint:'Refine each scene, camera shot and line of dialogue, then render the page.',
+    preview_title:'Episode artwork', gen_script_btn:'Create storyboard', gen_comic_btn:'Render episode', reroll_btn:'New version', cancel_gen_btn:'⏹ Stop generation', cancelled_notice:'Generation cancelled. Edit settings and retry when ready.',
+    delete_version:'Delete version', prune_versions:'Keep selected only', prune_project:'Prune old versions',
+    prune_mode_keep_prev:'Keep previous for comparison', prune_mode_replace:'Keep latest only', prune_mode_keep_all:'Keep all (up to 20)',
   }
 };
 Object.assign(I18N.zh, SERIES_WORDS.zh);
@@ -138,7 +146,7 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
       const project = await this.api('/api/series', this.json('POST', {name:this.t('untitled'), characters:[], style:'realistic_bw', layout:'grid', episodes:[this.blankEpisode(1)]}));
       await this.refreshLibrary();
       this.installProject(project);
-      this.showEditorTab('bible');
+      this.showEditorTab('episode');
     } catch (error) { this.say(error.message); }
   }
   async deleteSeries() {
@@ -253,6 +261,7 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     this.renderEpisodeOrderControls();
     if (!this.project) return;
     this.ui.episodeCount.textContent = String(this.project.episodes.length);
+    const list=this.ui.episodeList, scrollTop=list.scrollTop, scrollLeft=list.scrollLeft;
     this.ui.episodeList.replaceChildren(...this.project.episodes.map((episode, index) => {
       const button = document.createElement('button');
       button.className = 'episode-item' + (episode.id === this.activeEpisodeId ? ' active' : '');
@@ -267,6 +276,24 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
       button.append(number, label); button.onclick = () => this.switchEpisode(episode.id);
       return button;
     }));
+    if(Number.isFinite(scrollTop))list.scrollTop=scrollTop;
+    if(Number.isFinite(scrollLeft))list.scrollLeft=scrollLeft;
+    this.updateEpisodeFolio();
+  }
+  updateEpisodeFolio() {
+    const episode=this.episode();
+    if(!episode||!this.project)return;
+    const number=String(this.project.episodes.indexOf(episode)+1).padStart(2,'0');
+    const chapter=this.project.chapters?.find(c=>c.id===episode.chapter_id);
+    if(this.ui.episodeNumber)this.ui.episodeNumber.textContent=`EP. ${number}${chapter?.title?' · '+chapter.title:''}`;
+    const plate=typeof document?.getElementById==='function'?document.getElementById('plateFolio'):null;
+    if(plate)plate.textContent=`PLATE ${number}`;
+  }
+  fitEpisodeTitle() {
+    const title=this.ui?.episodeTitle;
+    if(!title?.style||!title.offsetWidth)return;
+    title.style.height='auto';
+    title.style.height=`${title.scrollHeight}px`;
   }
   renderEpisode() {
     const episode = this.episode();
@@ -274,7 +301,6 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     this.ui.episodeTitle.value = episode.title;
     this.ui.panelCountSelect.value = String(episode.panel_count || episode.script?.panels.length || 4);
     this.ui.soundEffectMode.value = episode.sound_effect_mode || 'auto';
-    this.ui.episodeNumber.textContent = `${String(this.project.episodes.indexOf(episode) + 1).padStart(2,'0')} / ${this.project.name}`;
     this.el.storyIdeaInput.value = episode.idea;
     this.currentScript = episode.script;
     this.currentComicResult = episode.renders.find(v => v.id === episode.selected_render_id)?.result || null;
@@ -287,9 +313,24 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
   }
   renderVersions() {
     const episode = this.episode();
-    const options = episode.renders.map((v, index) => new Option(`V${index + 1} · ${['success','imported'].includes(v.result.status) ? v.model : (this.lang === 'zh' ? '排版预览' : 'Layout preview')}`, v.id));
+    const options = episode.renders.map((v, index) => {
+      const date = new Date(v.created_at);
+      const validDate = !Number.isNaN(date.getTime());
+      const kind = v.result.status === 'imported' ? this.t('imported_render') : v.result.status !== 'success' ? this.t('preview_state') : '';
+      const time = validDate ? date.toLocaleTimeString(this.lang === 'zh' ? 'zh-CN' : 'en-GB', {hour:'2-digit', minute:'2-digit'}) : '';
+      const option = new Option([`V${index + 1}`, kind || time].filter(Boolean).join(' · '), v.id);
+      option.title = [`V${index + 1}`, v.model, validDate ? date.toLocaleString(this.lang === 'zh' ? 'zh-CN' : 'en-GB') : ''].filter(Boolean).join(' · ');
+      return option;
+    });
     this.ui.renderVersionSelect.replaceChildren(...(options.length ? options : [new Option(this.t('no_versions'),'')]));
     this.ui.renderVersionSelect.value = episode.selected_render_id || '';
+    const selected = episode.renders.find(v => v.id === episode.selected_render_id);
+    this.ui.renderVersionSelect.title = options.find(option => option.value === episode.selected_render_id)?.title || this.t('no_versions');
+    if (typeof document?.getElementById === 'function') {
+      const details = document.getElementById('renderDetails'), info = document.getElementById('renderModelInfo');
+      if (details) details.hidden = !selected;
+      if (info) info.textContent = selected ? options.find(option => option.value === selected.id)?.title || '' : '';
+    }
     const delBtn = typeof document?.getElementById === 'function' ? document.getElementById('deleteVersionBtn') : null;
     if (delBtn) { delBtn.hidden = !episode.renders.length; delBtn.disabled = !episode.selected_render_id || this.episodeTasks(episode.id, 'comic').length > 0; }
     const pruneBtn = typeof document?.getElementById === 'function' ? document.getElementById('pruneVersionsBtn') : null;
@@ -297,13 +338,13 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
       const extra = Math.max(0, episode.renders.length - 1);
       pruneBtn.hidden = extra <= 0;
       pruneBtn.disabled = extra <= 0 || this.episodeTasks(episode.id, 'comic').length > 0;
-      pruneBtn.textContent = this.lang === 'zh' ? `🧹 仅留本版 (清 ${extra} 旧版)` : `🧹 Keep selected (-${extra})`;
+      pruneBtn.textContent = this.lang === 'zh' ? `仅保留本版（清理 ${extra} 版）` : `🧹 Keep selected (-${extra})`;
     }
     const pruneProjBtn = typeof document?.getElementById === 'function' ? document.getElementById('pruneProjectBtn') : null;
     if (pruneProjBtn && this.project) {
       const totalExtra = this.project.episodes.reduce((acc, ep) => acc + Math.max(0, (ep.renders?.length || 0) - (ep.selected_render_id ? 1 : 0)), 0);
       pruneProjBtn.textContent = totalExtra > 0
-        ? (this.lang === 'zh' ? `🗜️ 清理旧版 (${totalExtra})` : `🗜️ Prune old (${totalExtra})`)
+        ? (this.lang === 'zh' ? `清理旧版（${totalExtra}）` : `🗜️ Prune old (${totalExtra})`)
         : this.t('prune_project');
       pruneProjBtn.disabled = this.busy() || totalExtra === 0;
     }
@@ -425,10 +466,11 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     if (evidence) {
       const manifest = this.currentComicResult?.reference_manifest || [];
       const cast = manifest.filter(item => item.kind === 'character');
+      const faces = manifest.filter(item => item.kind === 'identity' && item.usage === 'primary_face');
       evidence.hidden = !this.currentComicResult;
       evidence.textContent = manifest.length
-        ? (this.lang === 'zh' ? '本版实传角色参考：' : 'Character references sent: ') + (cast.map(item => item.character_name).join('、') || (this.lang === 'zh' ? '无角色照片' : 'No cast photos'))
-        : (this.lang === 'zh' ? '本版未记录参考图实传清单（旧成稿或导入图片）。' : 'No reference manifest recorded for this version (legacy or imported artwork).');
+        ? (this.lang === 'zh' ? '角色参考：' : 'Cast references: ') + ([...new Set(cast.map(item => item.character_name))].join('、') || (this.lang === 'zh' ? '无角色照片' : 'No cast photos')) + (faces.length ? (this.lang==='zh'?'；人脸基准：':'; Face anchors: ')+[...new Set(faces.map(item=>item.character_name))].join('、') : '')
+        : (this.lang === 'zh' ? '此版本没有参考记录。' : 'No reference details recorded for this version.');
       evidence.title = manifest.map(item => `${item.character_name || item.kind}: ${item.image_sha256}`).join('\n');
     }
     const live = this.liveProgressMap().get(this.episode()?.id);
@@ -513,9 +555,11 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
       img.alt = this.episode().title; img.className = 'comic-render-image'; this.el.canvasViewport.append(img);
     } else {
       const message = document.createElement('div'); message.className = 'empty-stage-box';
+      const paper = document.createElement('span'); paper.className = 'empty-page-illustration'; paper.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 3; i++) paper.append(document.createElement('i'));
       const heading = document.createElement('h3'); heading.textContent = this.lang === 'zh' ? '这一集，等你开场' : 'Your next episode starts here';
-      const hint = document.createElement('p'); hint.textContent = this.lang === 'zh' ? '写下本集故事 → 调整分镜与气泡 → 生成漫画。角色与设定会自动沿用。' : 'Write an idea → review panels and balloons → render. Your cast and world carry forward.';
-      message.append(heading, hint); this.el.canvasViewport.append(message);
+      const hint = document.createElement('p'); hint.className = 'empty-stage-copy'; hint.textContent = this.lang === 'zh' ? '写下本集故事 → 调整分镜与气泡 → 生成漫画。' : 'Write your story → review the panels → render your comic.';
+      message.append(paper, heading, hint); this.el.canvasViewport.append(message);
     }
     this.el.downloadBtn.style.display = this.currentComicResult ? 'inline-flex' : 'none';
     this.el.rerollBtn.style.display = this.currentComicResult && this.currentScript ? 'inline-flex' : 'none';
@@ -537,7 +581,7 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     episode.panel_count = Number(this.ui.panelCountSelect.value);
     episode.sound_effect_mode = this.ui.soundEffectMode.value;
     episode.script = this.currentScript;
-    this.ui.episodeNumber.textContent = `${String(this.project.episodes.indexOf(episode) + 1).padStart(2,'0')} / ${this.project.name}`;
+    this.updateEpisodeFolio();
   }
   markDirty() {
     if (!this.project) return;
@@ -654,6 +698,7 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
   }
   showEditorTab(tab) {
     if (tab === 'storyboard' && !this.currentScript) tab = 'episode';
+    const changed = this.editorTab !== tab;
     this.editorTab = tab;
     document.querySelectorAll('[data-editor-pane]').forEach(node => {
       node.hidden = node.dataset.editorPane !== tab || (node.id === 'scriptReviewCard' && !this.currentScript);
@@ -664,6 +709,11 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
       button.classList.toggle('active',button.dataset.editorTab === tab);
       button.setAttribute('aria-selected',String(button.dataset.editorTab === tab));
     });
+    if (changed) {
+      const editor = document.querySelector?.('.studio-left');
+      if (editor) editor.scrollTop = 0;
+    }
+    if(tab==='episode')this.fitEpisodeTitle();
   }
   syncTaskFlags() {
     const tasks = [...this.activeTasks().values()];
@@ -898,7 +948,7 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
         live.updatedPanels[idx] = panelResp.panel_meta || live.panelsSnapshot[idx];
         if (panelResp.status !== 'success') live.allLive = false;
         for (const m of (panelResp.reference_manifest || [])) {
-          live.manifests.set(`${m.character_id}:${m.image_sha256}`, m);
+          live.manifests.set(`${m.kind}:${m.usage||''}:${m.character_id}:${m.image_sha256}`, m);
         }
         if (episode.script && Array.isArray(episode.script.panels) && episode.script.panels[idx]) {
           if (panelResp.panel_meta?.scene_description_en && !episode.script.panels[idx].scene_description_en) {
@@ -993,7 +1043,7 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     if (this.episodeTasks(episode.id,'script').length || this.episodeStarting(episode.id,'comic')) return;
     if (!this.canAddRenderVersion(episode)) return this.say(this.t('full_episode'));
     this.capture();
-    const pageCast = this.pageCharacters?.() || [];
+    const pageCast = structuredClone(this.pageCharacters?.() || []);
     if (this.characters.some(c => c.image_base64) && pageCast.every(c => !c.image_base64)) {
       const ok = confirm(this.lang === 'zh' ? '本集尚未勾选任何带参考照的角色，确定不传参考照片直接出图吗？' : 'No character reference photos are selected for this episode. Render without reference photos?');
       if (!ok) return;
@@ -1061,6 +1111,19 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
       this.endTask(token);
     }
   }
+  async _serializeEpisodeCompose(episodeId, work) {
+    if (!this._composeQueues) this._composeQueues = new Map();
+    const prev = this._composeQueues.get(episodeId) || Promise.resolve();
+    const next = prev.catch(() => {}).then(() => work());
+    this._composeQueues.set(episodeId, next);
+    try {
+      return await next;
+    } finally {
+      if (this._composeQueues.get(episodeId) === next) {
+        this._composeQueues.delete(episodeId);
+      }
+    }
+  }
   async rerollPanel(panelIndex) {
     const episode = this.episode();
     const baseResult = this.currentComicResult;
@@ -1068,7 +1131,7 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     if (this.episodeTasks(episode.id, 'script').length || this.episodeStarting(episode.id, 'comic') || this.panelBusy(episode.id, panelIndex)) return;
     if (!this.canAddRenderVersion(episode)) return this.say(this.t('full_episode'));
     this.capture();
-    const pageCast = this.pageCharacters?.() || [];
+    const pageCast = structuredClone(this.pageCharacters?.() || []);
     const panelsSnapshot = structuredClone(this.currentScript.panels || []);
     const artworksSnapshot = [...baseResult.panel_artworks];
     const common = {
@@ -1107,60 +1170,64 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
             : `Rate limited on panel ${panelIndex + 1} (429), retrying (${attempt}/${maxAttempts}) in ${secs}s…`);
         }
       }, signal);
-      const latestResult = episode.renders.find(v => v.id === episode.selected_render_id)?.result || baseResult;
-      const mergedArtworks = [...(latestResult.panel_artworks?.length ? latestResult.panel_artworks : artworksSnapshot)];
-      mergedArtworks[panelIndex] = panelResp.image_url;
-      const sourcePanels = (this.activeEpisodeId === episode.id ? this.currentScript?.panels : episode.script?.panels) || panelsSnapshot;
-      const mergedPanels = structuredClone(sourcePanels);
-      if (panelResp.panel_meta && mergedPanels[panelIndex]) {
-        mergedPanels[panelIndex] = panelResp.panel_meta;
-        if (sourcePanels?.[panelIndex]) {
-          if (panelResp.panel_meta.scene_description_en && !sourcePanels[panelIndex].scene_description_en) {
-            sourcePanels[panelIndex].scene_description_en = panelResp.panel_meta.scene_description_en;
-          }
-          if (panelResp.panel_meta.shot_type_en && !sourcePanels[panelIndex].shot_type_en) {
-            sourcePanels[panelIndex].shot_type_en = panelResp.panel_meta.shot_type_en;
+      const { composed, pruned } = await this._serializeEpisodeCompose(episode.id, async () => {
+        if (this.isTaskAborted(token)) { const err = new Error('Aborted'); err.name = 'AbortError'; throw err; }
+        const latestResult = episode.renders.find(v => v.id === episode.selected_render_id)?.result || baseResult;
+        const mergedArtworks = [...(latestResult.panel_artworks?.length ? latestResult.panel_artworks : artworksSnapshot)];
+        mergedArtworks[panelIndex] = panelResp.image_url;
+        const sourcePanels = (this.activeEpisodeId === episode.id ? this.currentScript?.panels : episode.script?.panels) || panelsSnapshot;
+        const mergedPanels = structuredClone(sourcePanels);
+        if (panelResp.panel_meta && mergedPanels[panelIndex]) {
+          mergedPanels[panelIndex] = panelResp.panel_meta;
+          if (sourcePanels?.[panelIndex]) {
+            if (panelResp.panel_meta.scene_description_en && !sourcePanels[panelIndex].scene_description_en) {
+              sourcePanels[panelIndex].scene_description_en = panelResp.panel_meta.scene_description_en;
+            }
+            if (panelResp.panel_meta.shot_type_en && !sourcePanels[panelIndex].shot_type_en) {
+              sourcePanels[panelIndex].shot_type_en = panelResp.panel_meta.shot_type_en;
+            }
           }
         }
-      }
-      const manifests = new Map((latestResult.reference_manifest || baseResult.reference_manifest || []).map(m => [`${m.character_id}:${m.image_sha256}`, m]));
-      for (const m of (panelResp.reference_manifest || [])) {
-        manifests.set(`${m.character_id}:${m.image_sha256}`, m);
-      }
-      const composed = await this.api('/api/comic/compose', {
-        ...this.json('POST', {
-          title: episode.title,
-          panels: mergedPanels,
-          panel_artworks: mergedArtworks,
-          layout: this.project.layout,
-          sound_effect_mode: episode.sound_effect_mode || 'auto',
-          language: this.lang,
-          style: this.project.style,
-          status: panelResp.status === 'success' ? (latestResult.status === 'success' || baseResult.status === 'success' ? 'success' : 'success') : 'demo_preview',
-          reference_manifest: [...manifests.values()],
-        }),
-        signal,
+        const manifests = new Map((latestResult.reference_manifest || baseResult.reference_manifest || []).map(m => [`${m.kind}:${m.usage||''}:${m.character_id}:${m.image_sha256}`, m]));
+        for (const m of (panelResp.reference_manifest || [])) {
+          manifests.set(`${m.kind}:${m.usage||''}:${m.character_id}:${m.image_sha256}`, m);
+        }
+        const nextComposed = await this.api('/api/comic/compose', {
+          ...this.json('POST', {
+            title: episode.title,
+            panels: mergedPanels,
+            panel_artworks: mergedArtworks,
+            layout: this.project.layout,
+            sound_effect_mode: episode.sound_effect_mode || 'auto',
+            language: this.lang,
+            style: this.project.style,
+            status: panelResp.status === 'success' ? 'success' : 'demo_preview',
+            reference_manifest: [...manifests.values()],
+          }),
+          signal,
+        });
+        const version = {
+          id: crypto.randomUUID(),
+          created_at: new Date().toISOString(),
+          model: `${common.model} · #${panelIndex + 1}`,
+          platform: common.platform,
+          result: nextComposed,
+        };
+        const removed = this.commitNewRender(episode, version);
+        if (this.activeEpisodeId === episode.id) {
+          this.currentComicResult = nextComposed;
+          this.renderVersions();
+          this.renderPreview();
+          const thumb = typeof document.querySelector === 'function' ? document.querySelector(`[data-panel-thumb="${panelIndex}"]`) : null;
+          if (thumb) thumb.src = nextComposed.panel_artworks?.[panelIndex] || panelResp.image_url;
+          else if (this.currentScript) this.renderStoryboard();
+          const prunedHint = removed > 0 ? (this.lang === 'zh' ? `（已自动清理 ${removed} 版废稿）` : ` (auto-pruned ${removed} old draft(s))`) : '';
+          this.say(nextComposed.status === 'success'
+            ? (this.lang === 'zh' ? `已完成第 ${panelIndex + 1} 格重绘并合并到最新成稿版本${prunedHint}。` : `Re-rolled panel ${panelIndex + 1} into a new merged version${prunedHint}.`)
+            : this.t('demo_image'));
+        }
+        return { composed: nextComposed, pruned: removed };
       });
-      const version = {
-        id: crypto.randomUUID(),
-        created_at: new Date().toISOString(),
-        model: `${common.model} · #${panelIndex + 1}`,
-        platform: common.platform,
-        result: composed,
-      };
-      const pruned = this.commitNewRender(episode, version);
-      if (this.activeEpisodeId === episode.id) {
-        this.currentComicResult = composed;
-        this.renderVersions();
-        this.renderPreview();
-        const thumb = typeof document.querySelector === 'function' ? document.querySelector(`[data-panel-thumb="${panelIndex}"]`) : null;
-        if (thumb) thumb.src = composed.panel_artworks?.[panelIndex] || panelResp.image_url;
-        else if (this.currentScript) this.renderStoryboard();
-        const prunedHint = pruned > 0 ? (this.lang === 'zh' ? `（已自动清理 ${pruned} 版废稿）` : ` (auto-pruned ${pruned} old draft(s))`) : '';
-        this.say(composed.status === 'success'
-          ? (this.lang === 'zh' ? `已完成第 ${panelIndex + 1} 格重绘并合并到最新成稿版本${prunedHint}。` : `Re-rolled panel ${panelIndex + 1} into a new merged version${prunedHint}.`)
-          : this.t('demo_image'));
-      }
       this.renderEpisodeList();
       this.tasks?.update(task, 'saving');
       this.markDirty(); const saved = await this.flushSave();
@@ -1184,29 +1251,33 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     if (!this.canAddRenderVersion(episode)) return this.say(this.t('full_episode'));
     this.capture();
     try {
-      const composed = await this.api('/api/comic/compose', this.json('POST', {
-        title: episode.title,
-        panels: structuredClone(this.currentScript.panels),
-        panel_artworks: [...baseResult.panel_artworks],
-        layout: this.project.layout,
-        sound_effect_mode: episode.sound_effect_mode || 'auto',
-        language: this.lang,
-        style: this.project.style,
-        status: baseResult.status === 'demo_preview' ? 'demo_preview' : 'success',
-        reference_manifest: baseResult.reference_manifest || [],
-      }));
-      const version = {
-        id: crypto.randomUUID(),
-        created_at: new Date().toISOString(),
-        model: this.lang === 'zh' ? '仅改气泡排版' : 'Re-lettered',
-        platform: this.platform,
-        result: composed,
-      };
-      const pruned = this.commitNewRender(episode, version);
-      this.currentComicResult = composed;
-      this.renderVersions();
-      this.renderPreview();
-      this.renderEpisodeList();
+      const { composed, pruned } = await this._serializeEpisodeCompose(episode.id, async () => {
+        const latestResult = episode.renders.find(v => v.id === episode.selected_render_id)?.result || baseResult;
+        const nextComposed = await this.api('/api/comic/compose', this.json('POST', {
+          title: episode.title,
+          panels: structuredClone(this.currentScript.panels),
+          panel_artworks: [...(latestResult.panel_artworks?.length ? latestResult.panel_artworks : baseResult.panel_artworks)],
+          layout: this.project.layout,
+          sound_effect_mode: episode.sound_effect_mode || 'auto',
+          language: this.lang,
+          style: this.project.style,
+          status: latestResult.status === 'demo_preview' ? 'demo_preview' : 'success',
+          reference_manifest: latestResult.reference_manifest || [],
+        }));
+        const version = {
+          id: crypto.randomUUID(),
+          created_at: new Date().toISOString(),
+          model: this.lang === 'zh' ? '仅改气泡排版' : 'Re-lettered',
+          platform: this.platform,
+          result: nextComposed,
+        };
+        const removed = this.commitNewRender(episode, version);
+        this.currentComicResult = nextComposed;
+        this.renderVersions();
+        this.renderPreview();
+        this.renderEpisodeList();
+        return { composed: nextComposed, pruned: removed };
+      });
       this.markDirty();
       await this.flushSave?.();
       const prunedHint = pruned > 0 ? (this.lang === 'zh' ? `，并自动清理 ${pruned} 版废稿` : `, auto-pruned ${pruned} old draft(s)`) : '';
@@ -1235,7 +1306,7 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     reader.onload = () => {
       if (this.project.id !== projectId) return;
       const character = this.characters.find(c => c.id === id);
-      if (character) { character.image_base64 = reader.result; this.renderCharacters(); this.renderPageCast?.(); this.markDirty(); }
+      if (character) { character.image_base64 = reader.result; character.face_image_base64=null; this.renderCharacters(); this.renderPageCast?.(); this.markDirty(); }
     };
     reader.readAsDataURL(file);
   }
@@ -1249,6 +1320,7 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     if (this.lang === 'zh') return zhPrefix[ageStage] ? `${zhPrefix[ageStage]}${core}` : `${core}（三视图）`;
     return enPrefix[ageStage] ? `${enPrefix[ageStage]}${core}` : `${core} (3-View)`;
   }
+  openFaceAnchor(index) { return window.FaceAnchorUI?.open(this,index); }
   generateTurnaround(index) {
     const char = this.characters?.[index];
     if (!this.project || !char?.image_base64) return;
@@ -1364,6 +1436,7 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     const char = this.characters.find(c => c.id === state.charId);
     if (!char) return;
     char.image_base64 = state.resultUrl;
+    char.face_image_base64 = null;
     this.renderCharacters();
     this.renderPageCast?.();
     this.invalidateScriptEnglish?.();
@@ -1435,7 +1508,13 @@ window.SeriesStudioApp = class SeriesStudioApp extends ComicStudioApp {
     this.ui.importSeriesInput.onchange = event => this.importBackup(event.target.files[0]);
     this.ui.importRenderBtn.onclick = () => this.ui.importRenderInput.click();
     this.ui.importRenderInput.onchange = event => this.importRender(event.target.files[0]);
-    for (const id of ['seriesName','episodeTitle']) this.ui[id].addEventListener('input',() => {this.markDirty(); if(id === 'episodeTitle') this.renderEpisodeList();});
+    for (const id of ['seriesName','episodeTitle']) this.ui[id].addEventListener('input',() => {
+      if(id==='episodeTitle'&&/[\r\n]/.test(this.ui.episodeTitle.value))this.ui.episodeTitle.value=this.ui.episodeTitle.value.replace(/[\r\n]+/g,' ');
+      this.markDirty();
+      if(id === 'episodeTitle'){this.renderEpisodeList();this.fitEpisodeTitle();}
+    });
+    this.ui.episodeTitle.addEventListener('keydown',event=>{if(event.key==='Enter')event.preventDefault();});
+    window.addEventListener('resize',()=>this.fitEpisodeTitle());
     for (const node of [this.el.styleSelect,this.el.layoutSelect]) node.addEventListener('change',() => this.markDirty());
     this.ui.panelCountSelect.onchange = () => {this.markDirty();this.updatePanelCountInfo();};
     this.ui.soundEffectMode.onchange = () => this.markDirty();

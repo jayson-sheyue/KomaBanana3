@@ -1,14 +1,15 @@
 // =========================================================
-// KomaBanana 3 - WEEKLY SHONEN JUMP COMIC STUDIO APP
+// KomaBanana 3 - Comic Workspace
 // =========================================================
 
 const DEFAULT_TEXT_MODEL = 'gemini-2.5-flash';
 const I18N = {
   zh: {
-    brand_title: "週刊少年バナナ",
-    brand_sub: "KomaBanana 3 · 漫画工作室",
-    tagline: "NANO BANANA 3 驱动",
-    settings_btn: "API 密钥设置",
+    brand_title: "分格工坊",
+    brand_sub: "KomaBanana 3 · 漫画创作工作台",
+    tagline: "把灵感变成一格格故事。",
+    page_title: "分格工坊 | KomaBanana 3",
+    settings_btn: "设置",
     lang_btn: "English",
     
     // Step 1: Characters
@@ -42,9 +43,9 @@ const I18N = {
     // Step 2: Story Idea
     step2_title: "本集剧情提示词与画风",
     idea_label: "本集故事 / 提示词",
-    idea_placeholder: "直接描述本集发生的事、角色互动与对话想法，AI 会按格自动填充为分镜剧本...",
-    style_label: "艺术画风",
-    layout_label: "排版构图",
+    idea_placeholder: "这一集发生了什么？写下场景、人物动作和你想保留的对白…",
+    style_label: "画风",
+    layout_label: "排版",
     gen_script_btn: "AI 编剧：生成本集分镜",
     generating_script: "正在按提示词编排分镜...",
 
@@ -60,15 +61,15 @@ const I18N = {
     preview_title: "本集成稿",
     empty_title: "等待剧本与原稿生成",
     empty_desc: "在左侧上传角色照片并输入故事提示词，即可一键生成本集漫画！",
-    download_btn: "⬇️ 下载高清长图",
-    copy_prompt_btn: "📋 复制英文生图提示词",
-    reletter_btn: "✍️ 仅更新台词气泡",
+    download_btn: "下载成稿",
+    copy_prompt_btn: "复制绘图提示词",
+    reletter_btn: "重新排印对白",
     reroll_btn: "🎲 重新出图",
     reroll_panel_btn: "🎲 单独重绘此格",
     panel_art_hint: "单格无字原画 · 修改画面可单独重绘此格",
 
     // Settings Modal
-    modal_title: "GCP / Gemini API 密钥设置",
+    modal_title: "模型与 API 设置",
     platform_label: "接入平台",
     platform_gemini: "Google AI Studio (推荐，直接使用 API Key)",
     platform_vertex: "Google Cloud Gemini Platform (Vertex AI API Key)",
@@ -82,7 +83,7 @@ const I18N = {
     text_model_label: "文本模型（分镜与英译）",
     text_model_help: "可选择下列模型或直接输入自定义模型 ID。用于分镜生成及出图前视觉描述英译，与图像模型分别设置；使用上方平台与密钥。模型须支持文本及 JSON 输出。",
     text_model_invalid: "请输入文本模型 ID，ID 中不能包含空格。",
-    text_model_next: "下一次分镜生成 / 提示词英译使用：",
+    text_model_next: "当前文本模型：",
     test_key_btn: "测试密钥有效性",
     save_settings_btn: "保存设置",
     close_btn: "关闭",
@@ -90,10 +91,11 @@ const I18N = {
     no_key_warning: "当前未配置 API 密钥，将为您生成高保真预览分镜板（配置 Key 后可直接调用云端生图）。"
   },
   en: {
-    brand_title: "SHONEN BANANA",
-    brand_sub: "KomaBanana 3 · Comic Studio",
-    tagline: "Powered by Nano Banana 3",
-    settings_btn: "API Key Settings",
+    brand_title: "KomaBanana",
+    brand_sub: "KomaBanana 3 · Comic Workspace",
+    tagline: "Turn an idea into a story, one panel at a time.",
+    page_title: "KomaBanana 3 | Comic Workspace",
+    settings_btn: "Settings",
     lang_btn: "中文",
     
     // Step 1: Characters
@@ -127,7 +129,7 @@ const I18N = {
     // Step 2: Story Idea
     step2_title: "Episode Prompt & Style",
     idea_label: "Episode Story / Prompt",
-    idea_placeholder: "Describe what happens in this episode; AI fills out the storyboard panels automatically...",
+    idea_placeholder: "What happens in this episode? Describe the scene, actions and dialogue you want to keep…",
     style_label: "Art Style",
     layout_label: "Comic Layout",
     gen_script_btn: "AI Scriptwriter: Generate Storyboard",
@@ -145,15 +147,15 @@ const I18N = {
     preview_title: "Episode Artwork",
     empty_title: "Awaiting Storyboard & Generation",
     empty_desc: "Upload character photos and write your episode prompt on the left to generate your comic!",
-    download_btn: "⬇️ Download HD Comic",
-    copy_prompt_btn: "📋 Copy English Prompt",
-    reletter_btn: "✍️ Update Balloons Only",
+    download_btn: "Download",
+    copy_prompt_btn: "Copy drawing prompt",
+    reletter_btn: "Reletter dialogue",
     reroll_btn: "🎲 Re-roll",
     reroll_panel_btn: "🎲 Re-roll This Panel",
     panel_art_hint: "Standalone artwork · re-roll just this panel without touching others",
 
     // Settings Modal
-    modal_title: "GCP / Gemini Platform API Settings",
+    modal_title: "Models & API settings",
     platform_label: "Platform Gateway",
     platform_gemini: "Google AI Studio (Recommended, direct API Key)",
     platform_vertex: "Google Cloud Gemini Platform (Vertex AI API Key)",
@@ -167,7 +169,7 @@ const I18N = {
     text_model_label: "Text model (storyboards & translation)",
     text_model_help: "Choose a suggestion or enter a custom model ID. Used for storyboards and translating visual descriptions to English before image generation.",
     text_model_invalid: "Enter a text model ID without spaces.",
-    text_model_next: "Next storyboard / translation model: ",
+    text_model_next: "Current text model: ",
     test_key_btn: "Test API Key",
     save_settings_btn: "Save Settings",
     close_btn: "Close",
@@ -273,9 +275,15 @@ class ComicStudioApp {
   }
 
   applyLanguage() {
+    document.title = this.t("page_title");
+    if (document.documentElement) document.documentElement.lang = this.lang === "zh" ? "zh-CN" : "en";
     document.querySelectorAll("[data-i18n]").forEach(node => {
       const key = node.getAttribute("data-i18n");
       node.textContent = this.t(key);
+    });
+
+    document.querySelectorAll("[data-i18n-aria]").forEach(node => {
+      node.setAttribute("aria-label", this.t(node.getAttribute("data-i18n-aria")));
     });
 
     document.querySelectorAll("[data-i18n-ph]").forEach(node => {
@@ -336,6 +344,7 @@ class ComicStudioApp {
     this.characters.forEach((char, index) => {
       const slot = document.createElement("div");
       slot.className = `char-slot ${char.image_base64 ? "has-image" : ""}`;
+      slot.dataset.characterId = char.id;
 
       const deleteBtn = `<button class="char-delete-btn" onclick="app.removeCharacter(${index})" title="Remove">✕</button>`;
 
@@ -355,7 +364,8 @@ class ComicStudioApp {
         <div class="char-fields">
           <input type="text" class="char-input" value="${this.escapeHtml(char.name)}" placeholder="${this.t("char_name_placeholder")}" oninput="app.updateCharField(${index}, 'name', this.value)">
           <input type="text" class="char-input" value="${this.escapeHtml(char.role_description)}" placeholder="${this.t("char_role_placeholder")}" oninput="app.updateCharField(${index}, 'role_description', this.value)">
-          ${char.image_base64 ? `<div class="char-actions"><button type="button" class="btn btn-sm" onclick="app.generateTurnaround?.(${index})">${this.t("turnaround_btn")}</button></div>` : ""}
+          ${char.face_image_base64 ? `<div class="char-face-reference"><img src="${char.face_image_base64}" alt=""><span>${this.lang==='zh'?'已设人脸基准':'Face anchor set'}</span></div>` : ''}
+          ${char.image_base64 ? `<div class="char-actions"><button type="button" class="btn btn-sm" data-face-anchor onclick="app.openFaceAnchor?.(${index})">${this.lang==='zh'?(char.face_image_base64?'调整人脸基准':'设置人脸基准'):(char.face_image_base64?'Edit face anchor':'Set face anchor')}</button><button type="button" class="btn btn-sm" onclick="app.generateTurnaround?.(${index})">${this.t("turnaround_btn")}</button></div>` : ""}
         </div>
       `;
       this.el.charGrid.appendChild(slot);

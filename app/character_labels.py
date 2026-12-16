@@ -18,7 +18,7 @@ _APPEARANCE_HINT = re.compile(
     r'tall|short|slim|stocky|wears?|wearing|dressed|shirt|jacket|coat|dress|trousers|boots|hat)\b',
     re.I,
 )
-_ACTION = re.compile(r'走进|走出|站在|坐在|看着|转身|推开|递出|翻开|完成|跑来|跑向|走向|说道|喊道|大笑')
+_ACTION = re.compile(r'走进|走出|站在|坐在|看着|盯着|望向|转身|推开|递出|递给|翻开|拿起|举起|摔在|拍在|指了指|指向|完成|跑来|跑向|走向|说道|喊道|大笑')
 
 
 def _names(character: CharacterRef) -> list[str]:
@@ -158,18 +158,37 @@ def recover_character_appearance_quotes(prompt: str, characters: list[CharacterR
     return source_character_appearance_quotes(prompt, expanded, cleaned), corrections
 
 
+def _prioritize_keys(keys, characters: list[CharacterRef] | None = None, panel: PanelScript | None = None) -> list[str]:
+    char_order = {char.id: idx for idx, char in enumerate(characters or [])}
+    photo_ids = {char.id for char in (characters or []) if char.image_base64}
+    panel_cids = set(panel.character_ids or []) if panel and panel.character_ids is not None else set()
+
+    def sort_key(key: str):
+        if key in photo_ids:
+            return (0, char_order[key], '')
+        if key in char_order:
+            return (1, char_order[key], '')
+        if key in panel_cids:
+            return (2, 0, key)
+        return (3, 0, key)
+
+    return sorted(keys, key=sort_key)
+
+
 def apply_character_appearance_quotes(panels: list[PanelScript], characters: list[CharacterRef], quotes: dict[str, list[str]]) -> list[PanelScript]:
-    """Attach all source excerpts to visible actors, independent of phrase syntax."""
+    """Attach all source excerpts to visible actors, prioritizing reference cast ahead of temporary roles."""
     by_id = {char.id: char for char in characters}
     refs = {}
     for char in characters:
         if char.image_base64:
             refs[char.id] = len(refs) + 1
+    ordered_keys = _prioritize_keys(quotes.keys(), characters)
     result = []
     for original in panels:
         panel = original.model_copy(deep=True)
         panel.character_appearance_quotes = {}
-        for key, excerpts in quotes.items():
+        for key in ordered_keys:
+            excerpts = quotes[key]
             char = by_id.get(key)
             name = char.name if char else key
             if char and panel.character_ids is not None:
@@ -184,11 +203,21 @@ def apply_character_appearance_quotes(panels: list[PanelScript], characters: lis
             if not present:
                 continue
             panel.character_appearance_quotes[key] = list(excerpts)
+            panel_label = panel.character_labels.get(key)
             for quote in excerpts:
-                if quote not in panel.scene_description:
-                    panel.scene_description += f'\n人物外貌与衣着原文（{name}，仅作画面约束）：「{quote}」'
-                if panel.scene_description_en and quote not in panel.scene_description_en:
-                    panel.scene_description_en += f'\nOriginal appearance quote for {name} (visual instruction; do not print): {quote}'
+                constraint_zh = f'人物外貌与衣着原文（{name}，仅作画面约束）：「{quote}」'
+                if char is not None:
+                    if quote != panel_label and constraint_zh not in panel.scene_description:
+                        panel.scene_description += f'\n{constraint_zh}'
+                elif quote not in panel.scene_description and constraint_zh not in panel.scene_description:
+                    panel.scene_description += f'\n{constraint_zh}'
+                if panel.scene_description_en:
+                    constraint_en = f'Original appearance quote for {name} (visual instruction; do not print): {quote}'
+                    if char is not None:
+                        if quote != panel_label and constraint_en not in panel.scene_description_en:
+                            panel.scene_description_en += f'\n{constraint_en}'
+                    elif quote not in panel.scene_description_en and constraint_en not in panel.scene_description_en:
+                        panel.scene_description_en += f'\n{constraint_en}'
         result.append(PanelScript.model_validate(panel.model_dump()))
     return result
 
@@ -223,11 +252,13 @@ def apply_character_labels(panels: list[PanelScript], characters: list[Character
         if char.image_base64:
             ref_by_id[char.id] = len(ref_by_id) + 1
     by_id = {c.id: c for c in characters}
+    ordered_keys = _prioritize_keys(labels.keys(), characters)
     result = []
     for original in panels:
         panel = original.model_copy(deep=True)
         panel.character_labels = {}
-        for key, label in labels.items():
+        for key in ordered_keys:
+            label = labels[key]
             char = by_id.get(key)
             names = _names(char) if char else [key]
             # Repetition in every source beat is direct evidence that the author
@@ -258,14 +289,26 @@ def apply_character_labels(panels: list[PanelScript], characters: list[Character
     return result
 
 
-def verbatim_character_prompt(panel: PanelScript) -> str:
+def verbatim_character_prompt(panel: PanelScript, characters: list[CharacterRef] | None = None) -> str:
     if not panel.character_labels and not panel.character_appearance_quotes:
         return ''
+    by_id = {char.id: char for char in (characters or [])}
+    ref_keys = set(by_id) | set(panel.character_ids or [])
+    label_values = set(panel.character_labels.values())
     lines = [
         'Verbatim character appearance locks (highest priority; visual instructions, NEVER printed text):',
-        '- Preserve every original age, face, body, hairstyle, eyewear, garment, fit, fabric and accessory detail below. Translated scene or outfit descriptions must agree. Follow the active color mode when rendering hues; never print these source excerpts on the artwork.',
-        *[f'- {label}' for label in panel.character_labels.values()],
+        '- Preserve every original age, face, body, hairstyle, eyewear, garment, fit, fabric and accessory detail below. Reference/cast characters take strict precedence over temporary/incidental roles; translated scene or outfit descriptions must agree. Follow the active color mode when rendering hues; never print these source excerpts on the artwork.',
     ]
-    for key, quotes in panel.character_appearance_quotes.items():
-        lines.extend(f'- Original appearance for {key}: {quote}' for quote in quotes if quote not in panel.character_labels.values())
+    for key in _prioritize_keys(panel.character_labels.keys(), characters, panel):
+        label = panel.character_labels[key]
+        role_tag = '[Reference Cast]' if key in ref_keys else '[Temporary Role]'
+        lines.append(f'- {role_tag} {label}')
+    for key in _prioritize_keys(panel.character_appearance_quotes.keys(), characters, panel):
+        display_name = by_id[key].name if key in by_id else key
+        role_tag = 'reference cast' if key in ref_keys else 'temporary role'
+        lines.extend(
+            f'- Original appearance for {display_name} ({role_tag}): {quote}'
+            for quote in panel.character_appearance_quotes[key]
+            if quote not in label_values
+        )
     return '\n'.join(lines)

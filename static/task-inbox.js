@@ -2,7 +2,7 @@
 (() => {
   const WORDS = {
     zh: {
-      title:'消息盒子', empty:'暂无任务消息', clear:'清除已结束', close:'收起', view:'查看',
+      title:'任务', empty:'暂无任务消息', clear:'清除已结束', close:'收起', view:'查看',
       idle:'暂无进行中的任务', active:'项任务进行中', unread:'条未读', history:'最近 40 条 · 仅保存在此浏览器',
       script:'生成分镜', revise:'整页分镜改稿', review_ready:'改稿提案已保存，等待你预览并应用', comic:'生成漫画', edit:'局部修图', cover:'生成封面', book:'导出合订本', save:'保存作品', import:'导入备份', artwork:'导入成稿', export:'导出备份', copy:'另存副本',
       preparing:'正在保存生成前的草稿', waiting:'已提交，等待模型返回', saving:'正在保存到本机',
@@ -19,7 +19,7 @@
       elapsed:'耗时', seconds:'秒',
     },
     en: {
-      title:'Task inbox', empty:'No task messages yet', clear:'Clear finished', close:'Close', view:'View',
+      title:'Tasks', empty:'No task messages yet', clear:'Clear finished', close:'Close', view:'View',
       idle:'No tasks running', active:'tasks running', unread:'unread', history:'Last 40 · Stored in this browser only',
       script:'Generate storyboard', revise:'Revise storyboard', review_ready:'Proposal saved; review and apply when ready', comic:'Render comic', edit:'Repair region', cover:'Generate cover', book:'Export book', save:'Save series', import:'Import backup', artwork:'Import artwork', export:'Export backup', copy:'Save a copy',
       preparing:'Saving the draft before generation', waiting:'Submitted; waiting for the model', saving:'Saving locally',
@@ -108,6 +108,7 @@
       this.nodes.taskInboxClose.onclick = () => this.setOpen(false);
       this.nodes.taskInboxClear.onclick = () => this.clear();
       document.addEventListener('keydown', event => {if (event.key === 'Escape' && this.open) {this.setOpen(false);this.nodes.taskInboxToggle.focus();}});
+      document.addEventListener('click', event => { if (this.open && !this.nodes.taskInboxPanel.contains(event.target) && !this.nodes.taskInboxToggle.contains(event.target)) this.setOpen(false); });
       // Update clocks without rebuilding buttons and losing keyboard focus.
       this.timer = setInterval(() => {
         this.nodes.taskInboxList.querySelectorAll('[data-task-clock]').forEach(node => {

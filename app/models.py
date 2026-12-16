@@ -10,6 +10,13 @@ class CharacterRef(BaseModel):
     role_description: str = Field(default="", description="Appearance features and persona, e.g. 戴黑框眼镜的短发程序员")
     role_description_en: str = Field(default="", max_length=4000, description="English visual description for image generation")
     image_base64: Optional[str] = Field(default=None, description="Base64 encoded image data (data:image/... or raw)")
+    face_image_base64: Optional[str] = Field(default=None, max_length=12_000_000, description="User-approved single-face crop; primary identity reference paired with the character image")
+
+    @model_validator(mode='after')
+    def face_requires_reference(self):
+        if self.face_image_base64 and not self.image_base64:
+            raise ValueError('A face anchor requires its character reference image.')
+        return self
 
 
 class ApprovedDesign(BaseModel):
@@ -192,6 +199,15 @@ class PanelGenerateRequest(BaseModel):
     project_id: Optional[str] = None
     location: Optional[str] = Field(default="global")
 
+    @model_validator(mode='after')
+    def unambiguous_cast(self):
+        ids=[char.id for char in self.characters]
+        if len(ids)!=len(set(ids)):
+            raise ValueError('Character reference IDs must be unique.')
+        if self.panel.character_ids is not None and not set(self.panel.character_ids).issubset(ids):
+            raise ValueError('A visible character has no matching entry in the page cast.')
+        return self
+
 
 class PanelGenerateResponse(BaseModel):
     status: str = Field(default="success")
@@ -199,7 +215,7 @@ class PanelGenerateResponse(BaseModel):
     image_url: str
     revised_prompt: str
     panel_meta: PanelScript
-    reference_manifest: List[ReferenceBinding] = Field(default_factory=list, max_length=12)
+    reference_manifest: List[ReferenceBinding] = Field(default_factory=list, max_length=24)
 
 
 class ComicComposeRequest(BaseModel):

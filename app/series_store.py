@@ -32,6 +32,7 @@ class SavedCharacter(CharacterRef):
     name: str = Field(max_length=200)
     role_description: str = Field(default='', max_length=20000)
     _image = field_validator('image_base64')(validate_image)
+    _face = field_validator('face_image_base64')(validate_image)
 
 
 class SavedResult(ComicGenerateResponse):

@@ -45,14 +45,17 @@ test('cover double click makes one request and saves a new version',async()=>{
 });
 test('page reference inputs never auto-push the whole library and support per-episode photo overrides',()=>{
  const app=setup();
- app.characters=[{id:'w',name:'王鹏',image_base64:'lib-w'},{id:'s',name:'她',image_base64:'lib-s'},{id:'c',name:'小陈',image_base64:'lib-c'}];
+ app.characters=[{id:'w',name:'王鹏',image_base64:'lib-w',face_image_base64:'adult-face'},{id:'s',name:'她',image_base64:'lib-s'},{id:'c',name:'小陈',image_base64:'lib-c'}];
  app.episode().cast_ids=null;assert.equal(app.pageCharacters().length,0);
  app.episode().cast_ids=[];assert.equal(app.pageCharacters().length,0);
  app.episode().cast_ids=['w'];app.episode().idea='手机里出现她的消息，小陈只在前情中被提到。';
  assert.deepEqual(app.pageCharacters().map(c=>c.id),['w']);
  assert.equal(app.pageCharacters()[0].image_base64,'lib-w');
+ assert.equal(app.pageCharacters()[0].face_image_base64,'adult-face');
  app.episode().cast_photos={w:'ep-only-w'};
  assert.equal(app.pageCharacters()[0].image_base64,'ep-only-w');
+ assert.equal(app.pageCharacters()[0].face_image_base64,null);
+ assert.equal(app.characters[0].face_image_base64,'adult-face');
  assert.equal(app.characters[0].image_base64,'lib-w');
  app.episode().script={panels:[{scene_description_en:'Wang Peng [Ref 2]'}]};
  app.clearEpisodePhoto('w');

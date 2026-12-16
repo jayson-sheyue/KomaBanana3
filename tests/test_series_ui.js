@@ -257,7 +257,7 @@ test('deleteSeries removes current work, clears active key, and creates a fresh 
 });
 test('generateTurnaround sends source portrait and style, supports reroll from source, and applies to character library',async()=>{
  const app=fixture();let calls=0,dirty=0,rendered=0,castRendered=0,invalidated=0;
- app.characters=[{id:'c1',name:'王鹏',role_description:'短发',role_description_en:'',image_base64:'data:image/png;base64,SRC'}];
+ app.characters=[{id:'c1',name:'王鹏',role_description:'短发',role_description_en:'',image_base64:'data:image/png;base64,SRC',face_image_base64:'old-face'}];
  app.el={styleSelect:{value:'realistic_bw',selectedOptions:[{textContent:'黑白写实'}]}};
  app.selectedModel='gemini-3-pro-image';
  app.renderCharacters=()=>{rendered++;};
@@ -281,6 +281,7 @@ test('generateTurnaround sends source portrait and style, supports reroll from s
  assert.equal(payloads[1].body.image_base64,'data:image/png;base64,SRC');
  app.applyTurnaround();
  assert.equal(app.characters[0].image_base64,'data:image/png;base64,3VIEW_2');
+ assert.equal(app.characters[0].face_image_base64,null);
  assert.equal(rendered,1);assert.equal(castRendered,1);assert.equal(invalidated,1);assert.equal(dirty,1);
 });
 test('saveTurnaroundAsCharacter supports age stages and preserves original adult character',async()=>{
@@ -505,6 +506,59 @@ test('rerollPanel allows concurrent rerolls across different panels and merges r
  assert.equal(app.episode().renders.length,2);
  assert.equal(app.busy(),false);
 });
+test('overlapping panel rerolls serialize compose so rapid consecutive clicks never drop an earlier panel from the full page',async()=>{
+ const app=fixture(),g1=deferred(),g2=deferred(),g3=deferred();
+ app.tasks=new TaskInbox();app.selectedModel='test-model';app.panelPaceMs=0;app.retryDelays=[0,0];
+ app.changeCounter=0;app.savedCounter=0;
+ app.currentScript={panels:[
+  {panel_number:1,scene_description:'A',bubbles:[]},
+  {panel_number:2,scene_description:'B',bubbles:[]},
+  {panel_number:3,scene_description:'C',bubbles:[]},
+ ]};
+ app.episode().script=app.currentScript;
+ app.currentComicResult={status:'success',image_url:'v1_img',panel_artworks:['art1_old','art2_old','art3_old'],reference_manifest:[]};
+ app.episode().renders=[{id:'v1',model:'test-model',platform:'gemini_api',result:app.currentComicResult}];
+ app.episode().selected_render_id='v1';
+ app.flushSave=async()=>true;
+ const composeCalls=[];
+ const composeDeferreds=[];
+ app.api=async(url,opt)=>{
+  const b=JSON.parse(opt.body);
+  if(url==='/api/comic/panel'){
+   return b.panel.panel_number===1?g1.promise:b.panel.panel_number===2?g2.promise:g3.promise;
+  }
+  composeCalls.push([...b.panel_artworks]);
+  const d=deferred();
+  composeDeferreds.push({d,b});
+  return d.promise;
+ };
+ const p1=app.rerollPanel(0),p2=app.rerollPanel(1),p3=app.rerollPanel(2);
+ await new Promise(r=>setImmediate(r));
+ // Panel 1 finishes rendering and begins composing (compose[0] still pending).
+ g1.resolve({status:'success',panel_number:1,image_url:'art1_new',panel_meta:app.currentScript.panels[0],reference_manifest:[]});
+ await new Promise(r=>setImmediate(r));
+ assert.equal(composeCalls.length,1);
+ assert.deepEqual(composeCalls[0],['art1_new','art2_old','art3_old']);
+ // While Panel 1's compose is still in flight, Panels 2 and 3 finish rendering!
+ g2.resolve({status:'success',panel_number:2,image_url:'art2_new',panel_meta:app.currentScript.panels[1],reference_manifest:[]});
+ g3.resolve({status:'success',panel_number:3,image_url:'art3_new',panel_meta:app.currentScript.panels[2],reference_manifest:[]});
+ await new Promise(r=>setImmediate(r));
+ // Neither Panel 2 nor Panel 3 may compose against stale v1 while Panel 1's compose is pending.
+ assert.equal(composeCalls.length,1);
+ composeDeferreds[0].d.resolve({status:'success',image_url:`composed_${composeDeferreds[0].b.panel_artworks.join('_')}`,panel_artworks:composeDeferreds[0].b.panel_artworks,reference_manifest:[]});
+ await new Promise(r=>setImmediate(r));
+ assert.equal(composeCalls.length,2);
+ assert.deepEqual(composeCalls[1],['art1_new','art2_new','art3_old']);
+ composeDeferreds[1].d.resolve({status:'success',image_url:`composed_${composeDeferreds[1].b.panel_artworks.join('_')}`,panel_artworks:composeDeferreds[1].b.panel_artworks,reference_manifest:[]});
+ await new Promise(r=>setImmediate(r));
+ assert.equal(composeCalls.length,3);
+ assert.deepEqual(composeCalls[2],['art1_new','art2_new','art3_new']);
+ composeDeferreds[2].d.resolve({status:'success',image_url:`composed_${composeDeferreds[2].b.panel_artworks.join('_')}`,panel_artworks:composeDeferreds[2].b.panel_artworks,reference_manifest:[]});
+ await Promise.all([p1,p2,p3]);
+ assert.deepEqual(app.currentComicResult.panel_artworks,['art1_new','art2_new','art3_new']);
+ assert.equal(app.currentComicResult.image_url,'composed_art1_new_art2_new_art3_new');
+ assert.equal(app.busy(),false);
+});
 test('deleteCurrentVersion, pruneEpisodeVersions, and pruneProjectVersions drop unwanted drafts safely',async()=>{
  const app=fixture();
  const ep1=app.episode();
@@ -570,4 +624,84 @@ test('commitNewRender auto-prunes discarded drafts in keep_prev, replace, and ke
  const prunedKeepAll=app.commitNewRender(ep,{id:'r21',model:'m',result:{status:'success',image_url:'21'}});
  assert.equal(prunedKeepAll,0);
  assert.equal(ep.renders.length,21);
+});
+
+test('version picker keeps stable selection and full provenance without exposing model IDs in labels',()=>{
+ const app=fixture(), previousDocument=scope.document, previousOption=scope.Option;
+ scope.document={getElementById:()=>null};
+ scope.Option=function(text,value){this.text=text;this.textContent=text;this.value=value;};
+ try {
+  const model='publishers/example/models/a-very-long-image-model-identifier';
+  app.episode().renders=[
+   {id:'original',model,created_at:'2026-12-14T04:20:00Z',result:{status:'success'}},
+   {id:'imported',model:'Imported artwork',created_at:'2026-12-14T04:21:00Z',result:{status:'imported'}}
+  ];
+  app.episode().selected_render_id='original';
+  app.ui.renderVersionSelect={replaceChildren(...options){this.options=options;}};
+  methods.renderVersions.call(app);
+  assert.equal(app.ui.renderVersionSelect.value,'original');
+  assert.equal(app.ui.renderVersionSelect.options[0].value,'original');
+  assert.equal(app.ui.renderVersionSelect.options[1].value,'imported');
+  assert.equal(app.ui.renderVersionSelect.options.some(o=>o.text.includes(model)),false);
+  assert.ok(app.ui.renderVersionSelect.title.includes(model));
+  assert.match(app.ui.renderVersionSelect.options[0].text,/^V1/);
+ } finally {scope.document=previousDocument;scope.Option=previousOption;}
+});
+test('a new work opens the writing tab while retaining its empty cast and draft',async()=>{
+ const app=fixture();let requests=0;
+ app.refreshLibrary=async()=>{};
+ app.api=async(url,options)=>{requests++;assert.equal(url,'/api/series');return {id:'new-work',...JSON.parse(options.body)};};
+ app.installProject=project=>{app.project=project;app.activeEpisodeId=project.episodes[0].id;};
+ app.showEditorTab=tab=>{app.editorTab=tab;};
+ await methods.newSeries.call(app);
+ assert.equal(app.editorTab,'episode');
+ assert.equal(app.project.characters.length,0);
+ assert.equal(app.project.episodes[0].idea,'');
+ assert.equal(requests,1);
+});
+
+test('an image run freezes its face references and keeps identity evidence separate from appearance evidence',async()=>{
+ const app=fixture(),gate=deferred(),payloads=[];let saves=0,composed;
+ app.characters=[{id:'w',name:'王鹏',image_base64:'original-sheet',face_image_base64:'approved-face'}];
+ app.pageCharacters=()=>app.characters;app.panelPaceMs=0;
+ app.currentScript={panels:[1,2].map(panel_number=>({panel_number,scene_description:'Scene',bubbles:[]}))};
+ app.episode().script=app.currentScript;
+ app.flushSave=()=>++saves===1?gate.promise:Promise.resolve(true);
+ app.api=async(url,options)=>{
+  const body=JSON.parse(options.body);
+  if(url==='/api/comic/panel'){
+   payloads.push(body);
+   return {status:'success',image_url:'art',panel_meta:body.panel,reference_manifest:[
+    {kind:'character',usage:'appearance',character_id:'w',image_sha256:'same-pixels'},
+    {kind:'identity',usage:'primary_face',character_id:'w',image_sha256:'same-pixels'}
+   ]};
+  }
+  composed=body;return {status:'success',image_url:'page',panel_artworks:body.panel_artworks};
+ };
+ const run=app.generateComic();
+ app.characters[0].face_image_base64='a-later-face';app.characters[0].image_base64='a-later-sheet';
+ gate.resolve(true);await run;
+ assert.equal(payloads.length,2);
+ for(const body of payloads){assert.equal(body.characters[0].face_image_base64,'approved-face');assert.equal(body.characters[0].image_base64,'original-sheet');}
+ assert.equal(composed.reference_manifest.length,2);
+});
+
+test('saving edits and reordering keep episode and plate numbers tied to the selected page',()=>{
+ const app=fixture(), previousDocument=scope.document, plate={};
+ const current=app.episode();current.chapter_id='chapter';
+ app.project.chapters=[{id:'chapter',title:'第三章 · 雨夜书店'}];
+ app.project.episodes=[{id:'first'},current];
+ app.ui={seriesName:{value:'作品'},episodeTitle:{value:'新的标题'},episodeNumber:{},panelCountSelect:{value:'8'},soundEffectMode:{value:'auto'}};
+ app.el={styleSelect:{value:'manga_bw'},layoutSelect:{value:'grid'},storyIdeaInput:{value:'新的故事'}};
+ scope.document={getElementById:id=>id==='plateFolio'?plate:null};
+ try {
+  methods.capture.call(app);
+  assert.equal(current.title,'新的标题');
+  assert.equal(app.ui.episodeNumber.textContent,'EP. 02 · 第三章 · 雨夜书店');
+  assert.equal(plate.textContent,'PLATE 02');
+  app.project.episodes.reverse();methods.capture.call(app);
+  assert.equal(app.ui.episodeNumber.textContent,'EP. 01 · 第三章 · 雨夜书店');
+  assert.equal(plate.textContent,'PLATE 01');
+  assert.equal(app.activeEpisodeId,current.id);
+ } finally {scope.document=previousDocument;}
 });

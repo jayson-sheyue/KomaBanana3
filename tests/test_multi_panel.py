@@ -503,3 +503,116 @@ class AppearanceTranslationContract(unittest.IsolatedAsyncioTestCase):
         prompt = client.models.generate_content.call_args.kwargs['contents'][0]
         for quote in excerpts:
             self.assertIn(quote, prompt)
+
+    def test_visible_reference_character_constraints_always_appear_ahead_of_temporary_roles_even_when_prose_mentions_them(self):
+        cast = [
+            CharacterRef(id='wang', name='少年王鹏', image_base64='photo-w'),
+            CharacterRef(id='lei', name='雷老板', image_base64='photo-l'),
+        ]
+        source = (
+            '少年王鹏（十九岁），严格按少年王鹏的参考照片保持面部特征，身穿笔挺的深蓝色保安制服。'
+            '雷老板（商界贵人），严格按雷老板的参考照片保持面部特征，气质沉稳、衣着考究。'
+            '穿着昂贵西装的暴躁VIP大客户、年轻销售为普通临时配角。\n'
+            '少年王鹏指了指大客户手腕上的名表。'
+        )
+        # Intentionally place temporary role first in proposed dict to verify reference priority.
+        quotes = source_character_appearance_quotes(
+            source,
+            cast,
+            {
+                '暴躁VIP大客户': ['穿着昂贵西装的暴躁VIP大客户'],
+                'lei': ['雷老板（商界贵人）', '严格按雷老板的参考照片保持面部特征', '气质沉稳、衣着考究'],
+                'wang': ['少年王鹏（十九岁）', '严格按少年王鹏的参考照片保持面部特征', '身穿笔挺的深蓝色保安制服'],
+            },
+        )
+        self.assertNotIn('指了指大客户手腕上的名表', str(quotes.get('wang', [])))
+        panel = PanelScript(
+            panel_number=8,
+            phase='Beat 8',
+            character_ids=['wang', 'lei'],
+            temporary_people=['暴躁VIP大客户'],
+            scene_description='雷老板（商界贵人），严格按雷老板的参考照片保持面部特征，气质沉稳、衣着考究，走向少年王鹏；暴躁VIP大客户走入通道。',
+            scene_description_en='Mr. Lei steps toward Wang Peng as the VIP client walks into the corridor.',
+        )
+        updated = apply_character_appearance_quotes([panel], cast, quotes)[0]
+        self.assertEqual(list(updated.character_appearance_quotes.keys()), ['wang', 'lei', '暴躁VIP大客户'])
+        self.assertIn('人物外貌与衣着原文（雷老板，仅作画面约束）：「雷老板（商界贵人）」', updated.scene_description)
+        self.assertLess(
+            updated.scene_description.index('人物外貌与衣着原文（雷老板，仅作画面约束）'),
+            updated.scene_description.index('人物外貌与衣着原文（暴躁VIP大客户，仅作画面约束）'),
+        )
+        self.assertLess(
+            updated.scene_description_en.index('Original appearance quote for 雷老板'),
+            updated.scene_description_en.index('Original appearance quote for 暴躁VIP大客户'),
+        )
+        prompt, _ = build_single_panel_prompt(PanelGenerateRequest(panel=updated, page_panels=[updated], characters=cast))
+        self.assertIn('Original appearance for 雷老板 (reference cast): 雷老板（商界贵人）', prompt)
+        self.assertLess(
+            prompt.index('Original appearance for 雷老板 (reference cast)'),
+            prompt.index('Original appearance for 暴躁VIP大客户 (temporary role)'),
+        )
+
+    def test_independent_panel_prompt_carries_forward_environment_and_spatial_geography_without_leaking_absent_actors(self):
+        cast = [
+            CharacterRef(id='wang', name='少年王鹏'),
+            CharacterRef(id='lei', name='雷老板'),
+        ]
+        p1 = PanelScript(
+            panel_number=1,
+            phase='Beat 1',
+            character_ids=['wang'],
+            temporary_people=['暴躁VIP大客户', '年轻销售'],
+            scene_description='白天的大厦旋转门前，大理石地面上，暴躁VIP大客户指着年轻销售咆哮。',
+            scene_description_en='Daytime outside the office building revolving doors on the marble plaza.',
+        )
+        p3 = PanelScript(
+            panel_number=3,
+            phase='Beat 3',
+            character_ids=['wang', 'lei'],
+            temporary_people=[],
+            scene_description='旋转门玻璃内侧，雷老板停步注视；前景中少年王鹏背对大门走向冲突中心。',
+            scene_description_en='Inside the glass revolving door, Boss Lei watches.',
+        )
+        p4 = PanelScript(
+            panel_number=4,
+            phase='Beat 4',
+            character_ids=['wang'],
+            temporary_people=['暴躁VIP大客户'],
+            scene_description='少年王鹏蹲下身整理文件递给暴躁VIP大客户。',
+            scene_description_en='Wang Peng crouches and hands the organized papers to the VIP client.',
+        )
+        prompt, _ = build_single_panel_prompt(PanelGenerateRequest(panel=p4, page_panels=[p1, p3, p4], characters=cast))
+        self.assertIn('Preceding environment & spatial geography context', prompt)
+        spatial_section = prompt.split('Preceding environment & spatial geography context', 1)[1].split('\n\nPage wardrobe lock', 1)[0]
+        self.assertIn('白天的大厦旋转门前', spatial_section)
+        self.assertIn('旋转门玻璃内侧', spatial_section)
+        self.assertNotIn('雷老板', spatial_section)
+        self.assertNotIn('年轻销售', spatial_section)
+
+        client = MagicMock()
+        client.models.generate_content.return_value.text = json.dumps(dict(
+            title='破局',
+            synopsis='门口解围',
+            character_outfits={'wang': 'Dark security uniform'},
+            character_labels={},
+            character_appearance_quotes={},
+            panels=[
+                {
+                    'panel_number': i,
+                    'phase': f'Beat {i}',
+                    'character_ids': ['wang'],
+                    'temporary_people': [],
+                    'shot_type': '中景',
+                    'shot_type_en': 'Medium Shot',
+                    'scene_description': '白天的大厦旋转门前，少年王鹏站立。',
+                    'scene_description_en': 'Daytime outside the revolving doors, Wang Peng stands.',
+                    'bubbles': [],
+                }
+                for i in range(1, 5)
+            ],
+        ), ensure_ascii=False)
+        with patch('app.client_factory.create_genai_client', return_value=(client, 'enterprise')):
+            generate_script_llm(ScriptRequest(prompt='白天的大厦旋转门前，少年王鹏站在门口。', characters=cast, panel_count=4, api_key='offline-key'))
+        instruction = client.models.generate_content.call_args.kwargs['config'].system_instruction
+        self.assertIn('Reference-character constraint priority', instruction)
+        self.assertIn('Self-contained environment & spatial geography', instruction)
